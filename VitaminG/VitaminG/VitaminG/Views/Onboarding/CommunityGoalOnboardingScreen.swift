@@ -2,12 +2,14 @@ import SwiftUI
 
 // MARK: - CommunityGoalOnboardingScreen
 // Onboarding Screen 5: Community challenge teaser.
-// Shows the Summer Body Challenge card and lets users opt in.
+// Shows the current Season's hero challenge card (SeasonalContent.swift) and lets users opt in.
 
 struct CommunityGoalOnboardingScreen: View {
 
     @Binding var path: [OnboardingStep]
     let onSkip: () -> Void
+
+    private let season = Season.current()
 
     var body: some View {
         ZStack(alignment: .bottom) {
@@ -61,17 +63,17 @@ struct CommunityGoalOnboardingScreen: View {
                                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
 
                             VStack(alignment: .leading, spacing: 6) {
-                                Text("☀️ COMMUNITY CHALLENGE")
+                                Text("\(season.heroEmoji) COMMUNITY CHALLENGE")
                                     .font(.caption2.weight(.bold))
                                     .foregroundStyle(VGTheme.warmWhite.opacity(0.7))
                                     .kerning(1.5)
 
-                                Text("90-Day Summer\nBody Challenge")
+                                Text(season.heroTitle)
                                     .font(Font.custom("Georgia", size: 22))
                                     .foregroundStyle(VGTheme.warmWhite)
                                     .lineSpacing(2)
 
-                                Text("Daily workouts · Nutrition plans · Accountability check-ins")
+                                Text(season.heroSubtitle)
                                     .font(.caption.weight(.light))
                                     .foregroundStyle(VGTheme.warmWhite.opacity(0.75))
                                     .lineSpacing(3)
@@ -83,7 +85,7 @@ struct CommunityGoalOnboardingScreen: View {
                         // Stats row
                         VStack(spacing: 12) {
                             HStack {
-                                ForEach([("4,821", "Joined"), ("Day 1", "Starts"), ("90", "Days")], id: \.0) { val, label in
+                                ForEach([("4,821", "Joined"), ("Day 1", "Starts"), ("\(season.heroDurationDays)", "Days")], id: \.0) { val, label in
                                     VStack(spacing: 2) {
                                         Text(val)
                                             .font(Font.custom("Georgia", size: 22))
@@ -130,7 +132,7 @@ struct CommunityGoalOnboardingScreen: View {
                     .clipShape(RoundedRectangle(cornerRadius: 20))
                     .shadow(color: VGTheme.clay.opacity(0.12), radius: 24, y: 4)
                     .accessibilityElement(children: .ignore)
-                    .accessibilityLabel("90-Day Summer Body Challenge. 4,821 participants joined. 90 days.")
+                    .accessibilityLabel(season.heroAccessibilityLabel)
 
                     Spacer(minLength: 120)
                 }

@@ -23,7 +23,7 @@ struct CommunityGlanceView: View {
                 .padding(.horizontal, 14)
                 .padding(.top, 10)
 
-                Text("Summer body")
+                Text(Season.current().glanceTitle)
                     .font(VGWatch.serif(18))
                     .foregroundColor(.white)
                     .padding(.horizontal, 14)

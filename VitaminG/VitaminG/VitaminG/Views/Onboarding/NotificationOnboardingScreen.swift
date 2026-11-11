@@ -58,7 +58,7 @@ struct NotificationOnboardingScreen: View {
                         .foregroundStyle(VGTheme.sand)
                         .padding(.bottom, 6)
 
-                    Text("Day 12 of your Summer Body Challenge. You're 72% there.")
+                    Text(Season.current().notificationPreview)
                         .font(.callout.weight(.light))
                         .foregroundStyle(VGTheme.sand.opacity(0.7))
                         .lineSpacing(4)

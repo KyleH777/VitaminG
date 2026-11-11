@@ -69,16 +69,36 @@ final class ChallengeViewModel {
 
     // MARK: - Seeding (D-02, CHAL-06; Pitfall 4 — idempotent guard)
 
-    /// Inserts the three featured ChallengeTemplate constants into the store if not yet present.
-    /// Idempotent: fetches existing featured templates first; returns immediately if any exist.
-    /// Called once at app launch (or ViewModel init in a containing View).
-    func seedFeaturedTemplates(context: ModelContext) {
+    /// Syncs featured ChallengeTemplates with the season active on `date`.
+    ///
+    /// Idempotent per template (matched on title, scoped to challengeType == "featured" so
+    /// custom and promoted templates are never touched):
+    /// - inserts any in-season template not yet in the store,
+    /// - sets isFeatured = true on in-season templates and false on out-of-season ones.
+    /// Never deletes: UserChallenge rows reference templates, so out-of-season challenges
+    /// already in progress keep working — they just drop out of ChallengeDiscoveryView.
+    /// Called from ChallengeDiscoveryView.onAppear.
+    func seedFeaturedTemplates(
+        context: ModelContext,
+        date: Date = .now,
+        calendar: Calendar = .current
+    ) {
         let descriptor = FetchDescriptor<ChallengeTemplate>(
-            predicate: #Predicate<ChallengeTemplate> { $0.isFeatured == true }
+            predicate: #Predicate<ChallengeTemplate> { $0.challengeType == "featured" }
         )
         let existing = (try? context.fetch(descriptor)) ?? []
-        guard existing.isEmpty else { return }
-        for template in ChallengeTemplate.featuredTemplates {
+        let inSeason = Season.current(for: date, calendar: calendar).featuredTemplates
+        let inSeasonTitles = Set(inSeason.compactMap { $0.title })
+
+        for template in existing {
+            let shouldFeature = inSeasonTitles.contains(template.title ?? "")
+            if template.isFeatured != shouldFeature {
+                template.isFeatured = shouldFeature
+            }
+        }
+
+        let existingTitles = Set(existing.compactMap { $0.title })
+        for template in inSeason where !existingTitles.contains(template.title ?? "") {
             context.insert(template)
         }
     }
