@@ -58,14 +58,87 @@
 
 ---
 
+## Milestone: v2.0 — Social Growth Engine
+
+**Shipped:** 2026-05-28
+**Phases:** 9 (16–24) | **Plans:** 40
+
+### What Was Built
+- 5-tab navigation with a stable `Tab` enum; Stats and Daily Wins moved under Home
+- Apple-only onboarding: T&C, unique usernames, profile photos, permission priming, Report/Block
+- New Home dashboard, 3-path goal wizard, goal detail day grid + check-in celebration
+- StoreKit 2 tip jar, About page with founder bio, Settings with appearance/privacy/nudge time
+- Explore tab (gifter, mood, Vitamin Shelf, Trending, stuck-day gifts) and a live Community hub with applause
+- Public profiles, follow/cheer, Discover search; streak freeze + milestone celebrations; v2.0 widgets
+
+### What Worked
+- Wave 0 RED test scaffolding before implementation kept ViewModel logic honest (Phases 18, 19, 21, 22)
+- Doing widgets last — read-only consumers built once SchemaV10 was stable, with a grep audit of all 14 mutation sites
+- Lightweight SchemaV9/V10 migrations with no data-loss incidents
+
+### What Was Inefficient
+- Requirement checkboxes and traceability were never updated during execution; reconciled only at archive time
+- v2.0 was never formally closed before v3.0 started — REQUIREMENTS.md was overwritten and had to be recovered from git
+- Phase 17 UAT stopped at a launch blocker and was never re-run
+- Several phases finished `human_needed`, and device verification piled up
+
+### Patterns Established
+- Daily gates via UserDefaults date keys plus day-of-year deterministic selection (gifter, stuck-day gifts, quotes)
+- CloudKit public-DB features fall back silently to static data
+- Fire-and-forget CloudKit Tasks from check-in/launch hooks
+
+### Key Lessons
+- Close each milestone before starting the next — the archive step is what keeps requirements traceable
+- Treat CloudKit Console schema deploys (TrendingGoal, indexes) as tracked tasks, not notes
+
+### Cost Observations
+- Sessions/model mix not recorded
+- Notable: 265 commits in 13 days
+
+---
+
+## Milestone: v3.0 — Personal Intelligence + Apple Watch
+
+**Shipped:** 2026-06-08
+**Phases:** 4 (25–28) | **Plans:** 16
+
+### What Was Built
+- Streak-adaptive, goal-aware notifications; 7 PM streak-at-risk alert; nudge-time suggestion banner
+- Analytics dashboard: Swift Charts trends, all-time heatmap, CSV export
+- Apple Watch app with accessoryRectangular complication and wrist check-in
+- Claude goal suggestions + daily motivation through the `vg-ai-proxy` Cloudflare Worker
+
+### What Worked
+- The proxy-first AI design: key kept server-side, per-day caching, and graceful VGQuoteBank fallback
+- Routing Watch check-ins through the same `addCheckIn` path as iOS/widgets avoided divergent streak logic
+- The verifier caught the NOTIF-03 14-check-in guard gap
+
+### What Was Inefficient
+- The Phase 25 gap was fixed but its VERIFICATION.md was never re-run, so the audit still flagged it
+- Watch provisioning (App Groups, entitlements) required manual Developer Portal steps mid-phase
+
+### Patterns Established
+- Protocol seams around network services (AIProxyService) for testable ViewModels
+- App Group FIFO histories for lightweight on-device analytics (check-in hours)
+
+### Key Lessons
+- Re-run verification after closing a gap so the status reflects reality
+- Plan physical-device UAT time into Watch/widget phases up front
+
+### Cost Observations
+- Sessions/model mix not recorded
+- Notable: 106 commits in 12 days
+
+---
+
 ## Cross-Milestone Trends
 
-| Metric | v1.0 |
-|--------|------|
-| Phases | 15 |
-| Plans | 67 |
-| Days | 42 |
-| LOC (Swift) | ~16,917 |
-| Requirements | 98/98 |
-| Nyquist compliant | 0/15 |
-| Schema versions | 8 |
+| Metric | v1.0 | v2.0 | v3.0 |
+|--------|------|------|------|
+| Phases | 15 | 9 | 4 |
+| Plans | 67 | 40 | 16 |
+| Days | 42 | 13 | 12 |
+| LOC (Swift) | ~16,917 | +12.3K delta | ~33.5K total at close |
+| Requirements | 98/98 | 66/66 | 12/12 |
+| Nyquist compliant | 0/15 | 6/9 | 2/4 |
+| Schema versions | 8 | 10 | 10 |

@@ -1,41 +1,29 @@
 # Vitamin G
 
-## Current Milestone: v3.0 Personal Intelligence + Apple Watch
-
-**Goal:** Extend Vitamin G to the wrist and make it smarter — Apple Watch with full complication and check-in support, deep analytics with CSV export, AI-powered goal suggestions and personalized daily motivation via Claude, and notifications that adapt to your streak and habits.
-
-**Target features:**
-- Apple Watch — streak complication, active goal + progress complication, check-in from wrist, morning nudge delivered to watch
-- Analytics dashboard — streak history chart, completion rate trends, full all-time goal heatmap, CSV export via share sheet
-- AI (Claude) — suggest new goals based on existing ones + generate personalized daily motivation copy each morning
-- Smart notifications — tone adapts to streak level, content references actual goal titles, send time adapts to check-in patterns, streak-at-risk evening alert
-- Discover page — search public goals/profiles, trending challenges
-- Notification picker — "Pick your daily nudge time" landing
-- Tip Jar + About page — tiered payments, version info
-- Settings page — nudge time, privacy, dark mode, contact support
-- Enhanced widgets — improved home screen widget interactions
-
-**Tab structure (v2.0):** Home · Goals · Explore · Community · Profile
-
 ## What This Is
 
-Vitamin G is an iOS app for daily gratitude and tiered goal tracking. Users set goals across four tiers — from immediate wins to life goals — receive personalized daily morning push notifications, track streaks and progress, join community challenges, log daily wins, and share goals socially via CloudKit-backed public profiles. It's "Vitamin G for Gratitude": a daily dose of intentionality.
-
-The app shipped v1.0 as a full-featured iOS app with a configurable Challenge Platform (3 featured challenges + custom builder + 5 optional modules), community feed with reactions and profanity filtering, goal progress rings and milestone celebrations, gratitude/daily wins module, and App Store-quality accessibility.
+Vitamin G is an iOS + watchOS app for daily gratitude and tiered goal tracking. Users set goals across four tiers — from immediate wins to life goals — get a streak-aware, goal-aware morning notification, track streaks and progress, and check in from the app, widgets, or their Apple Watch. A social layer (public profiles, follows, cheers, a live community hub with applause) and Claude-powered goal suggestions and daily motivation keep them going. It's "Vitamin G for Gratitude": a daily dose of intentionality.
 
 ## Core Value
 
 Every morning, the user is reminded of their goals — making progress feel inevitable, not accidental.
 
-## Current State (v3.0 — in progress)
+## Current State
 
-v1.0 Shipped: 2026-05-15. Phase 24 complete: 2026-05-28.
-- v2.0: 24 phases complete (Phases 16–24 are v2.0 milestone work)
-- Phase 24 complete: Widget enhancements — WidgetDisplayData extended with activeGoalTitle/activeGoalProgress; GoalSummaryWidget redesigned with equal-split layout; StatsView freeze handler widget-reload gap closed
-- Phase 27 complete (2026-06-06): Apple Watch App — WatchSnapshot + WatchSessionManager, WatchReceiver, accessoryRectangular complication, Watch check-in relay to iPhone; WATCH-02 and WATCH-03 verified on physical hardware
-- SwiftData with 10+ schema versions (SchemaV1 → SchemaV10)
-- CloudKit private DB (sync) + CloudKit public DB (community features)
-- 5 tabs (v2.0): Home · Goals · Explore · Community · Profile
+**Shipped:** v1.0 MVP (2026-05-15) · v2.0 Social Growth Engine (2026-05-28) · v3.0 Personal Intelligence + Apple Watch (2026-06-08)
+
+- ~33.5K lines of Swift across iOS app, widgets, watchOS app + complication; Cloudflare Worker (`worker/`) for the AI proxy
+- SwiftData SchemaV1 → SchemaV10; CloudKit private DB (sync) + public DB (community, profiles, public goals)
+- 5 tabs: Home · Goals · Explore · Community · Profile
+- Outstanding: device verification for several v2.0/v3.0 phases (see STATE.md Deferred Items); light mode forced until a dark-theme pass
+
+## Next Milestone Goals
+
+Not yet defined — run `/gsd:new-milestone`. Candidates carried forward:
+- Close out device/UAT verification debt before an App Store release
+- Dark-theme pass (re-enable System/Dark appearance)
+- Deferred features: Watch streak complication (WATCH-01), per-goal streak history chart (ANLT-01), follow-filtered community feed
+- Deploy TrendingGoal CloudKit schema so Trending Now shows live data
 
 ## Requirements
 
@@ -61,30 +49,24 @@ v1.0 Shipped: 2026-05-15. Phase 24 complete: 2026-05-28.
 - ✓ ChallengeTemplate engine (SchemaV4) with 3 featured challenges + custom builder — v1.0 (Phase 13)
 - ✓ Community feed with CloudKit public DB, reactions, profanity filter, 5 optional modules — v1.0 (Phase 14)
 - ✓ ChallengeDiscoveryView redesign, Community Goals landing, ProfileView fixes, username (SchemaV8) — v1.0 (Phase 15)
+- ✓ 5-tab navigation with stable Tab enum; Stats/Wins as Home destinations — v2.0 (Phase 16)
+- ✓ Apple-only onboarding: T&C, unique username, profile photo, permission priming, Welcome Back, Report/Block — v2.0 (Phase 17)
+- ✓ Home dashboard, 3-path goal wizard, goal detail day grid + check-in celebration — v2.0 (Phase 18)
+- ✓ StoreKit 2 tip jar, About page with founder bio, Settings, nudge-time picker — v2.0 (Phase 19)
+- ✓ Explore tab: gifter, mood check-in, Vitamin Shelf, Trending Now, stuck-day gifts — v2.0 (Phase 20)
+- ✓ Community hub: Glimpses, Active Today, Glowing, feed with replies/photos, applause — v2.0 (Phase 21)
+- ✓ Public profiles, follow/cheer, Discover goal + people search — v2.0 (Phase 22)
+- ✓ Streak freeze, milestone/completion celebrations, achievement posts — v2.0 (Phase 23)
+- ✓ Widgets show streak + active goal progress; reloads wired to all mutations — v2.0 (Phase 24)
+- ✓ Streak-adaptive, goal-aware notifications + 7 PM streak-at-risk alert + nudge-time suggestion — v3.0 (Phase 25)
+- ✓ Analytics: completion trends chart, all-time heatmap, CSV export — v3.0 (Phase 26)
+- ✓ Apple Watch complication + wrist check-in via WatchConnectivity — v3.0 (Phase 27)
+- ✓ Claude goal suggestions + daily motivation via Cloudflare Worker proxy — v3.0 (Phase 28)
 
-### Active (v3.0 Targets)
+### Active
 
-**Apple Watch**
-- [ ] Streak count complication on watch face
-- [ ] Active goal + progress ring complication on watch face
-- [ ] Check-in from wrist (tap complication to mark today's goal complete)
-- [ ] Morning nudge notification delivered to Apple Watch
+(None — define with `/gsd:new-milestone`)
 
-**Analytics**
-- [ ] Streak history chart (line/bar showing streak length over time per goal)
-- [ ] Completion rate trends (weekly/monthly % chart across all goals)
-- [ ] Full all-time goal heatmap (GitHub-style, every day since goal creation)
-- [ ] CSV export of all goal history via share sheet
-
-**AI (Claude)**
-- [ ] Goal suggestions — Claude analyzes existing goals and suggests complementary ones
-- [ ] Personalized daily motivation — Claude generates unique morning copy based on streak + goals
-
-**Smart Notifications**
-- [ ] Tone adapts to streak level (celebratory for high streak, encouraging for low/broken)
-- [ ] Content references actual goal titles (not generic copy)
-- [ ] Send time adapts to user's historical check-in patterns
-- [ ] Streak-at-risk evening alert when user hasn't checked in and has streak to protect
 
 ### Out of Scope
 
@@ -92,11 +74,16 @@ v1.0 Shipped: 2026-05-15. Phase 24 complete: 2026-05-28.
 |---------|--------|
 | Android / cross-platform | iOS-native only — SwiftData/CloudKit ecosystem |
 | Web dashboard | Native iOS is the experience |
-| Goal collaboration / team goals | Single-user app; social features require backend + moderation |
+| Goal collaboration / team goals | Social layer is follow/cheer/applause only; shared goals would need real-time sync + moderation |
 | Vision board / image collage | Complex media pipeline, CloudKit size limits |
 | Recurring / habit goals | Different product primitive from aspirational goal tracking |
 | Markdown / rich text in goals | Increases validation complexity; plain text is safer |
 | In-app calendar integration | Morning push notification covers the reminder use case |
+| Embedded Anthropic API key | ToS + security risk — the Cloudflare Worker proxy is mandatory |
+| Watch-native SwiftData store | WatchConnectivity is the only reliable iPhone↔Watch bridge |
+| APNs push server | Local notifications cover every use case so far |
+| External tip/payment links, IAP SDKs | Guideline 3.1.1; StoreKit 2 covers it natively |
+| Live presence heartbeat | CloudKit write quota + battery; "Active Today" instead |
 
 ## Context
 
@@ -107,13 +94,14 @@ v1.0 Shipped: 2026-05-15. Phase 24 complete: 2026-05-28.
 - Challenge Platform is template-driven — adding new challenge types requires zero core logic
 - Community features use CloudKit public DB — no server backend required
 - 5-tab navigation (v2.0): Home · Goals · Explore · Community · Profile
-- v3.0 adds WatchKit target + Anthropic SDK for AI features
+- watchOS app + complication (v3.0) fed by WatchConnectivity snapshots
+- AI features call a Cloudflare Worker (`vg-ai-proxy`), not the Anthropic API directly; all AI UI degrades to local copy
 
 ## Constraints
 
 - **Tech Stack**: Swift, SwiftUI, SwiftData — no third-party dependencies unless necessary
 - **Security**: All String inputs must have strict character limits and validation; local SwiftData storage must be treated as untrusted input boundary
-- **Platform**: iOS 17+ minimum for SwiftData and modern SwiftUI APIs
+- **Platform**: iOS 17+ / watchOS 10+ minimum for SwiftData and modern SwiftUI APIs
 - **Distribution**: Must meet App Store Review Guidelines — proper notification permissions, no background abuse
 - **Architecture**: MVVM strictly enforced — no business logic in Views
 
@@ -132,6 +120,18 @@ v1.0 Shipped: 2026-05-15. Phase 24 complete: 2026-05-28.
 | On-device profanity filter | No server round-trip for content moderation | ✓ Good — fast rejection UX |
 | Decimal phase numbering for insertions | Clean insertion semantics without renumbering existing phases | ✓ Good |
 | App Group UserDefaults for widget sync | Widgets read from shared store; no file I/O complexity | ✓ Good |
+| Tab enum with stable String raw values (v2.0) | Deep links + widget intents survive tab reordering | ✓ Good |
+| Apple Sign-In only (v2.0) | iOS-native identity; fewer dependencies | ✓ Good |
+| Username uniqueness via post-save race check, no `.unique` (v2.0) | CloudKit can't enforce atomic uniqueness | ✓ Good |
+| StoreKit 2 consumables only (v2.0) | Guideline 3.1.1; no SDK | ✓ Good |
+| "Active Today" instead of live heartbeat (v2.0) | CloudKit quota + battery | ✓ Good |
+| ISO8601 calendar for weekly streak freeze (v2.0) | Monday reset correctness across year boundaries | ✓ Good |
+| Widgets phase last (v2.0) | Read-only consumers need a stable schema | ✓ Good |
+| Cloudflare Worker proxy for Claude (v3.0) | API key never ships in the binary; prompts built server-side | ✓ Good |
+| Per-day AI cache + VGQuoteBank fallback (v3.0) | One call/day max; works offline | ✓ Good |
+| WatchConnectivity-only Watch data path (v3.0) | Watch CloudKit sync unreliable | ✓ Good |
+| Force light mode until dark pass (post-v3.0) | v2/v3 screens not fully dark-mode tuned | ⚠️ Revisit |
+| GSD requirement checkboxes during execution | Fell out of date in v2.0/v3.0; reconciled at archive | ⚠️ Revisit — update traceability per plan |
 
 ## Evolution
 
@@ -151,4 +151,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-06-06 — Phase 27 complete (Apple Watch App)*
+*Last updated: 2026-11-11 after v2.0 + v3.0 milestones archived*
