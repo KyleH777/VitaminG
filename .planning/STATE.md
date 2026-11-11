@@ -27,7 +27,7 @@ See: .planning/PROJECT.md (updated 2026-11-11)
 Milestone: v3.0 complete (v2.0 and v3.0 archived 2026-11-11)
 Phase: — (next milestone not yet defined)
 Status: Ready for `/gsd:new-milestone`
-Last activity: 2026-11-11 — archived v2.0 + v3.0, tagged v2.0 and v3.0
+Last activity: 2026-11-11 — Completed quick task 261111-b5b: seasonal content (holiday)
 
 ```
 v3.0 Progress: [##########] 100% — SHIPPED
@@ -43,6 +43,12 @@ Full decision log lives in PROJECT.md (Key Decisions) and the milestone archives
 ### Blockers
 
 None.
+
+### Quick Tasks Completed
+
+| # | Description | Date | Commit | Directory |
+|---|-------------|------|--------|-----------|
+| 261111-b5b | Date-driven seasonal content (holiday season) + per-template featured seeding | 2026-11-11 | bb3be3c | [261111-b5b-seasonal-content-holiday](./quick/261111-b5b-seasonal-content-holiday/) |
 
 ### Pending Todos
 
