@@ -114,18 +114,25 @@ final class ChallengeViewModel {
     ///
     /// Uses a Calendar.current.startOfDay half-open range [today, tomorrow) to avoid
     /// raw Date equality comparisons that break across DST transitions (Pitfall 5).
+    ///
+    /// The date range is filtered in the store; the challenge match is done in memory because
+    /// the optional `userChallenge` relationship is not reliably expressible in #Predicate
+    /// (see DailyWinsViewModel). No fetchLimit: another challenge's check-in today could
+    /// otherwise be the only row returned. The range already bounds the fetch to today's
+    /// check-ins — at most one per challenge.
     func todayCheckIn(for challenge: UserChallenge, context: ModelContext) -> CheckIn? {
         let today = Calendar.current.startOfDay(for: Date())
         guard let tomorrow = Calendar.current.date(byAdding: .day, value: 1, to: today) else {
             return nil
         }
         let id = challenge.id
-        let descriptor = FetchDescriptor<CheckIn>()
-        let all = (try? context.fetch(descriptor)) ?? []
-        return all.first { ci in
-            guard ci.userChallenge?.id == id, let d = ci.date else { return false }
-            return d >= today && d < tomorrow
-        }
+        let descriptor = FetchDescriptor<CheckIn>(
+            predicate: #Predicate<CheckIn> { checkIn in
+                checkIn.date.flatMap { $0 >= today && $0 < tomorrow } ?? false
+            }
+        )
+        let todays = (try? context.fetch(descriptor)) ?? []
+        return todays.first { $0.userChallenge?.id == id }
     }
 
     // MARK: - Join Challenge

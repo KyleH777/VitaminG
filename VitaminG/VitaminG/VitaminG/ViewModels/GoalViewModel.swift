@@ -210,14 +210,17 @@ final class GoalViewModel {
             pendingGoalCompletion = goal.id
         }
 
+        // Fetch goals and events ONCE for every post-check-in consumer below (notification
+        // reschedule, watch snapshot, profile republish, public goal sync).
+        let allGoals = (try? context.fetch(FetchDescriptor<Goal>())) ?? []
+        let allEvents = (try? context.fetch(FetchDescriptor<CompletionEvent>())) ?? []
+
         // Keep notifications and widgets fresh after the check-in
-        rescheduleNotification(context: context)
+        rescheduleNotification(activeGoals: allGoals.filter { !$0.isCompleted }, completionEvents: allEvents)
         reloadWidgetTimelines()
 
         // WATCH-02: push updated snapshot to paired Watch after every check-in so complication and TodayGlanceView reflect hasCheckedInToday: true.
-        let allGoalsForWatch = (try? context.fetch(FetchDescriptor<Goal>())) ?? []
-        let allEventsForWatch = (try? context.fetch(FetchDescriptor<CompletionEvent>())) ?? []
-        WatchSessionManager.shared.pushSnapshot(goals: allGoalsForWatch, events: allEventsForWatch, context: context)
+        WatchSessionManager.shared.pushSnapshot(goals: allGoals, events: allEvents, context: context)
 
         // NOTIF-03 (D-09): record check-in hour for nudge suggestion analysis. Synchronous UserDefaults write — no Task wrapper.
         NotificationPreferences.appendCheckInHour(Calendar.current.component(.hour, from: Date()))
@@ -264,9 +267,10 @@ final class GoalViewModel {
             let existingRecordID: String? = userProfile.cloudKitPublicRecordID
                 ?? UserDefaults.standard.string(forKey: "vg_appleUserID")
 
-            let allGoals = (try? context.fetch(FetchDescriptor<Goal>())) ?? []
-            let allEvents = allGoals.compactMap { $0.completionEvents }.flatMap { $0 }
-            let streakLength = StreakEngine.currentStreak(from: allEvents)
+            // Relationship-derived events (not allEvents) — unchanged semantics: orphaned
+            // events with no goal never counted toward the published streak.
+            let goalEvents = allGoals.compactMap { $0.completionEvents }.flatMap { $0 }
+            let streakLength = StreakEngine.currentStreak(from: goalEvents)
             let goalCount = allGoals.filter { $0.isPublic == true }.count
 
             // motto: nil — check-in republish updates streak/count only; motto updated at save.
@@ -283,7 +287,6 @@ final class GoalViewModel {
 
         // Task B: sync progressPercent on all owned public goals (D-12).
         Task {
-            let allGoals = (try? context.fetch(FetchDescriptor<Goal>())) ?? []
             await PublicGoalService.syncOwnedPublicGoals(goals: allGoals)
         }
     }
@@ -380,6 +383,11 @@ final class GoalViewModel {
         let activeGoals = (try? context.fetch(descriptor)) ?? []
         let eventsDescriptor = FetchDescriptor<CompletionEvent>()
         let completionEvents = (try? context.fetch(eventsDescriptor)) ?? []
+        rescheduleNotification(activeGoals: activeGoals, completionEvents: completionEvents)
+    }
+
+    /// Variant for callers that already fetched goals and events (addCheckIn).
+    private func rescheduleNotification(activeGoals: [Goal], completionEvents: [CompletionEvent]) {
         Task {
             await NotificationScheduler.shared.reschedule(activeGoals: activeGoals, completionEvents: completionEvents)
         }
