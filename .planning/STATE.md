@@ -27,7 +27,7 @@ See: .planning/PROJECT.md (updated 2026-11-11)
 Milestone: v3.0 complete (v2.0 and v3.0 archived 2026-11-11)
 Phase: — (next milestone not yet defined)
 Status: Ready for `/gsd:new-milestone`
-Last activity: 2026-11-11 — Completed quick tasks 261111-hn4 (fabricated stats) and 261111-u8l (season-aware AI)
+Last activity: 2026-11-11 — Completed quick task 261111-u90 (fetch performance + recoverable launch)
 
 ```
 v3.0 Progress: [##########] 100% — SHIPPED
@@ -51,6 +51,7 @@ None.
 | 261111-b5b | Date-driven seasonal content (holiday season) + per-template featured seeding | 2026-11-11 | bb3be3c | [261111-b5b-seasonal-content-holiday](./quick/261111-b5b-seasonal-content-holiday/) |
 | 261111-hn4 | Remove fabricated community statistics | 2026-11-11 | 25503ce | [261111-hn4-remove-fabricated-community-stats](./quick/261111-hn4-remove-fabricated-community-stats/) |
 | 261111-u8l | Season-aware AI motivation and suggestions (Worker not deployed) | 2026-11-11 | beb1b2a | [261111-u8l-season-aware-ai-motivation](./quick/261111-u8l-season-aware-ai-motivation/) |
+| 261111-u90 | Check-in fetch performance + recoverable store load | 2026-11-11 | caa359d | [261111-u90-check-in-fetch-performance-and-recoverab](./quick/261111-u90-check-in-fetch-performance-and-recoverab/) |
 
 ### Pending Todos
 
