@@ -132,7 +132,7 @@ struct CommunityTabView: View {
                         .fontDesign(.rounded)
                         .foregroundStyle(VGTheme.textPrimary)
                         .lineLimit(1)
-                    Text("\(participants) members · \(daysLeft) days left")
+                    Text(participants > 0 ? "\(participants) members · \(daysLeft) days left" : "\(daysLeft) days left")
                         .font(.callout)
                         .fontDesign(.rounded)
                         .foregroundStyle(VGTheme.textMuted)
@@ -148,7 +148,9 @@ struct CommunityTabView: View {
             .clipShape(RoundedRectangle(cornerRadius: 12))
         }
         .buttonStyle(.plain)
-        .accessibilityLabel("Community goal: \(challenge.template?.title ?? ""). \(participants) members, \(daysLeft) days left. Tap to view.")
+        .accessibilityLabel(participants > 0
+            ? "Community goal: \(challenge.template?.title ?? ""). \(participants) members, \(daysLeft) days left. Tap to view."
+            : "Community goal: \(challenge.template?.title ?? ""). \(daysLeft) days left. Tap to view.")
     }
 
     /// Fallback card shown when the user has no active community challenge.

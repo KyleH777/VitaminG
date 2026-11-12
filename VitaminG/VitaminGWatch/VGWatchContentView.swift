@@ -9,10 +9,11 @@ struct VGWatchContentView: View {
                 .tag(0)
             WatchGoalListView()
                 .tag(1)
-            CommunityGlanceView()
-                .tag(2)
+            // CommunityGlanceView is intentionally not shown: there is no real group-progress
+            // data source yet, and the screen's numbers were placeholders. Re-add it once
+            // WatchSnapshot carries live community data.
             WatchFaceView()
-                .tag(3)
+                .tag(2)
         }
         .tabViewStyle(.page)
     }

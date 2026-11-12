@@ -266,7 +266,9 @@ private struct TrendingChallengesRow: View {
                         .buttonStyle(.plain)
                         .accessibilityLabel(isJoined
                             ? "\(template.title ?? "Challenge"), already joined"
-                            : "Join \(template.title ?? "Challenge"). \(template.communitySize) members joined.")
+                            : template.communitySize > 0
+                                ? "Join \(template.title ?? "Challenge"). \(template.communitySize) members joined."
+                                : "Join \(template.title ?? "Challenge").")
                         .accessibilityAddTraits(.isButton)
                     }
                 }

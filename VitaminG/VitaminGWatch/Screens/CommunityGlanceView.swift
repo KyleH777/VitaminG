@@ -1,6 +1,7 @@
 import SwiftUI
 
 // Screen 05 — Community Live Glance
+// Not in VGWatchContentView: values below are placeholders with no data source.
 struct CommunityGlanceView: View {
     @State private var cheerSent = false
 

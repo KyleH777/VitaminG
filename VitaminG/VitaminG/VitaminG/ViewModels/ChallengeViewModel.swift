@@ -74,7 +74,8 @@ final class ChallengeViewModel {
     /// Idempotent per template (matched on title, scoped to challengeType == "featured" so
     /// custom and promoted templates are never touched):
     /// - inserts any in-season template not yet in the store,
-    /// - sets isFeatured = true on in-season templates and false on out-of-season ones.
+    /// - sets isFeatured = true on in-season templates and false on out-of-season ones,
+    /// - resets communitySize to 0 (earlier builds seeded fabricated counts).
     /// Never deletes: UserChallenge rows reference templates, so out-of-season challenges
     /// already in progress keep working — they just drop out of ChallengeDiscoveryView.
     /// Called from ChallengeDiscoveryView.onAppear.
@@ -94,6 +95,10 @@ final class ChallengeViewModel {
             let shouldFeature = inSeasonTitles.contains(template.title ?? "")
             if template.isFeatured != shouldFeature {
                 template.isFeatured = shouldFeature
+            }
+            // Older builds seeded made-up community sizes; there is no live count to show.
+            if template.communitySize != 0 {
+                template.communitySize = 0
             }
         }
 

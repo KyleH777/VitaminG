@@ -24,6 +24,12 @@ struct CommunityGoalsLandingView: View {
     private var daysLeft: Int {
         max(0, (template?.durationDays ?? 90) - currentDay)
     }
+    /// Live member count; 0 means unknown and is never displayed.
+    private var memberCount: Int { template?.communitySize ?? 0 }
+    private var statItems: [(String, String)] {
+        let joined: [(String, String)] = memberCount > 0 ? [("\(memberCount)", "Joined")] : []
+        return joined + [("\(currentDay)", "Day"), ("\(daysLeft)", "Days Left")]
+    }
 
     var body: some View {
         ZStack(alignment: .bottom) {
@@ -38,9 +44,11 @@ struct CommunityGoalsLandingView: View {
                         Text("We're \(Int(collectiveProgress * 100))% of the way there.")
                             .font(VGTheme.serif(18))
                             .foregroundStyle(VGTheme.textPrimary)
-                        Text("\(template?.communitySize ?? 0) members")
-                            .font(.callout)
-                            .foregroundStyle(VGTheme.textMuted)
+                        if memberCount > 0 {
+                            Text("\(memberCount) members")
+                                .font(.callout)
+                                .foregroundStyle(VGTheme.textMuted)
+                        }
                     }
                     .padding(.horizontal, 20)
                     .padding(.top, 20)
@@ -56,11 +64,7 @@ struct CommunityGoalsLandingView: View {
                             glow: true
                         )
                         HStack(spacing: 0) {
-                            ForEach([
-                                ("\(template?.communitySize ?? 0)", "Joined"),
-                                ("\(currentDay)", "Day"),
-                                ("\(daysLeft)", "Days Left")
-                            ], id: \.1) { val, label in
+                            ForEach(statItems, id: \.1) { val, label in
                                 VStack(spacing: 4) {
                                     Text(val)
                                         .font(VGTheme.serif(22))

@@ -24,6 +24,8 @@ struct MilestoneConfig: Codable, Equatable {
 /// D-01: Featured templates are Swift static constants — no JSON file, no file I/O.
 /// D-03: These constants are inserted into the LOCAL SwiftData context only at seed time
 ///       (in ChallengeViewModel.seedFeaturedTemplates). No CloudKit catalog sync.
+/// communitySize is always 0: there is no live participant count for featured templates, and
+/// every reader hides the count when it is 0. Never seed a made-up number here.
 extension ChallengeTemplate {
 
     // MARK: - Featured Template Catalog
@@ -45,7 +47,7 @@ extension ChallengeTemplate {
     // MARK: - Summer Body (fitness / multiStep / streak)
 
     /// 90-Day Summer Body — fitness, multiStep check-ins, streak goal.
-    /// Accent: #FF6B4A (coral). Icon: figure.run. Community: 1,240.
+    /// Accent: #FF6B4A (coral). Icon: figure.run.
     static var summerBodyTemplate: ChallengeTemplate {
         let t = ChallengeTemplate()
         t.title = "90-Day Summer Body"
@@ -57,7 +59,7 @@ extension ChallengeTemplate {
         t.durationDays = 90
         t.accentColorHex = "#FF6B4A"
         t.iconName = "figure.run"
-        t.communitySize = 1240
+        t.communitySize = 0
         t.isFeatured = true
         t.milestonesJSON = encodedMilestones([
             MilestoneConfig(dayThreshold: 7,  message: "One week strong!",                           badgeSymbol: "flame.fill"),
@@ -71,7 +73,7 @@ extension ChallengeTemplate {
     // MARK: - Save $5,000 (finance / numeric / target)
 
     /// Save $5,000 — finance, numeric check-ins, target goal.
-    /// Accent: #4A90E2 (blue). Icon: dollarsign.circle.fill. Community: 860.
+    /// Accent: #4A90E2 (blue). Icon: dollarsign.circle.fill.
     static var save5000Template: ChallengeTemplate {
         let t = ChallengeTemplate()
         t.title = "Save $5,000"
@@ -83,7 +85,7 @@ extension ChallengeTemplate {
         t.durationDays = 90
         t.accentColorHex = "#4A90E2"
         t.iconName = "dollarsign.circle.fill"
-        t.communitySize = 860
+        t.communitySize = 0
         t.isFeatured = true
         t.milestonesJSON = encodedMilestones([
             MilestoneConfig(dayThreshold: 7,  message: "First week of saving — keep going!",         badgeSymbol: "flame.fill"),
@@ -97,7 +99,7 @@ extension ChallengeTemplate {
     // MARK: - Dry Summer (sobriety / boolean / streak)
 
     /// Dry Summer — sobriety, boolean check-ins, streak goal.
-    /// Accent: #7A9E7E (sage green). Icon: leaf.fill. Community: 2,105.
+    /// Accent: #7A9E7E (sage green). Icon: leaf.fill.
     static var drySummerTemplate: ChallengeTemplate {
         let t = ChallengeTemplate()
         t.title = "Dry Summer"
@@ -109,7 +111,7 @@ extension ChallengeTemplate {
         t.durationDays = 90
         t.accentColorHex = "#7A9E7E"
         t.iconName = "leaf.fill"
-        t.communitySize = 2105
+        t.communitySize = 0
         t.isFeatured = true
         t.milestonesJSON = encodedMilestones([
             MilestoneConfig(dayThreshold: 7,  message: "One week clear.",                            badgeSymbol: "flame.fill"),
@@ -135,6 +137,7 @@ extension ChallengeTemplate {
         t.durationDays = 30
         t.accentColorHex = "#C4673A"
         t.iconName = "figure.walk"
+        t.communitySize = 0
         t.isFeatured = true
         t.milestonesJSON = encodedMilestones([
             MilestoneConfig(dayThreshold: 7,  message: "One week of moving through the season.",     badgeSymbol: "flame.fill"),
@@ -161,6 +164,7 @@ extension ChallengeTemplate {
         t.durationDays = 30
         t.accentColorHex = "#D4A24C"
         t.iconName = "heart.text.square.fill"
+        t.communitySize = 0
         t.isFeatured = true
         t.milestonesJSON = encodedMilestones([
             MilestoneConfig(dayThreshold: 7,  message: "A week of noticing the good.",               badgeSymbol: "flame.fill"),
@@ -186,6 +190,7 @@ extension ChallengeTemplate {
         t.durationDays = 30
         t.accentColorHex = "#7A9E7E"
         t.iconName = "snowflake"
+        t.communitySize = 0
         t.isFeatured = true
         t.milestonesJSON = encodedMilestones([
             MilestoneConfig(dayThreshold: 7,  message: "One week clear.",                            badgeSymbol: "flame.fill"),

@@ -40,7 +40,7 @@ struct CommunityGoalOnboardingScreen: View {
                         .lineSpacing(4)
                         .padding(.bottom, 12)
 
-                    Text("Join thousands already working toward it. You're never doing this alone.")
+                    Text("Pick something that matters and check in once a day.")
                         .font(.callout.weight(.light))
                         .foregroundStyle(VGTheme.muted)
                         .lineSpacing(4)
@@ -85,7 +85,7 @@ struct CommunityGoalOnboardingScreen: View {
                         // Stats row
                         VStack(spacing: 12) {
                             HStack {
-                                ForEach([("4,821", "Joined"), ("Day 1", "Starts"), ("\(season.heroDurationDays)", "Days")], id: \.0) { val, label in
+                                ForEach([("Day 1", "Starts"), ("\(season.heroDurationDays)", "Days")], id: \.0) { val, label in
                                     VStack(spacing: 2) {
                                         Text(val)
                                             .font(Font.custom("Georgia", size: 22))
@@ -99,32 +99,9 @@ struct CommunityGoalOnboardingScreen: View {
                                 }
                             }
 
-                            // Progress bar
-                            Capsule()
-                                .fill(VGTheme.sandMid)
-                                .frame(height: 6)
-                                .overlay(
-                                    GeometryReader { g in
-                                        Capsule()
-                                            .fill(VGTheme.terra)
-                                            .frame(width: g.size.width * 0.02)
-                                    }, alignment: .leading
-                                )
-
-                            // Avatar stack
-                            HStack(spacing: 8) {
-                                HStack(spacing: -8) {
-                                    ForEach([VGTheme.terraSoft, VGTheme.sage, VGTheme.gold, VGTheme.purple], id: \.self) { c in
-                                        Circle()
-                                            .fill(c)
-                                            .frame(width: 26, height: 26)
-                                            .overlay(Circle().strokeBorder(VGTheme.warmWhite, lineWidth: 2))
-                                    }
-                                }
-                                Text("+4,817 others joined")
-                                    .font(.caption)
-                                    .foregroundStyle(VGTheme.muted)
-                            }
+                            Text("One check-in a day, at your own pace.")
+                                .font(.caption)
+                                .foregroundStyle(VGTheme.muted)
                         }
                         .padding(20)
                         .background(VGTheme.warmWhite)

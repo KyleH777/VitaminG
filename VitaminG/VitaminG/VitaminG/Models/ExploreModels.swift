@@ -75,6 +75,10 @@ struct TrendingGoalItem: Identifiable {
     let participantCount: Int
     let completedCount: Int
 
+    /// True only for live CloudKit data with at least one participant. Static fallback items
+    /// carry zero counts, so participant counts and community progress are never shown for them.
+    var hasCommunityStats: Bool { participantCount > 0 }
+
     /// Community completion percentage (0.0–1.0)
     var communityProgress: Double {
         guard participantCount > 0 else { return 0 }
@@ -98,17 +102,18 @@ struct StuckDayGift: Identifiable {
 extension ExploreContent {
 
     // MARK: Static Trending fallback (used if CloudKit fetch fails or schema not yet deployed)
+    // Titles only — counts are 0 because there is no real data behind them (hasCommunityStats == false).
     static let staticTrendingGoals: [TrendingGoalItem] = [
         TrendingGoalItem(id: "trend_water", title: "Drink 2L of water every day",
-                         category: .wellness, participantCount: 1420, completedCount: 985),
+                         category: .wellness, participantCount: 0, completedCount: 0),
         TrendingGoalItem(id: "trend_walk", title: "Walk 8,000 steps daily",
-                         category: .body, participantCount: 2310, completedCount: 1540),
+                         category: .body, participantCount: 0, completedCount: 0),
         TrendingGoalItem(id: "trend_journal", title: "Journal for 5 minutes every morning",
-                         category: .mind, participantCount: 870, completedCount: 612),
+                         category: .mind, participantCount: 0, completedCount: 0),
         TrendingGoalItem(id: "trend_savings", title: "Save $50 every week",
-                         category: .money, participantCount: 630, completedCount: 392),
+                         category: .money, participantCount: 0, completedCount: 0),
         TrendingGoalItem(id: "trend_reach_out", title: "Text someone you care about daily",
-                         category: .connection, participantCount: 550, completedCount: 410),
+                         category: .connection, participantCount: 0, completedCount: 0),
     ]
 
     // MARK: Stuck Day Gifts pool (12 items — 3 shown per day by day-of-year offset)

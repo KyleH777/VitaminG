@@ -62,33 +62,39 @@ struct TrendingNowSection: View {
                     .fixedSize(horizontal: false, vertical: true)
                     .frame(maxWidth: 166, alignment: .leading)
 
-                HStack(spacing: 6) {
-                    ProgressRingView(
-                        progress: item.communityProgress,
-                        tier: .immediate,
-                        isCompleted: false,
-                        size: 28,
-                        strokeWidth: 3,
-                        glow: false
-                    )
-                    .accessibilityHidden(true)
-                    Text("\(Int(item.communityProgress * 100))% community")
-                        .font(.caption)
-                        .foregroundStyle(.white.opacity(0.9))
-                    Spacer()
-                }
+                if item.hasCommunityStats {
+                    HStack(spacing: 6) {
+                        ProgressRingView(
+                            progress: item.communityProgress,
+                            tier: .immediate,
+                            isCompleted: false,
+                            size: 28,
+                            strokeWidth: 3,
+                            glow: false
+                        )
+                        .accessibilityHidden(true)
+                        Text("\(Int(item.communityProgress * 100))% community")
+                            .font(.caption)
+                            .foregroundStyle(.white.opacity(0.9))
+                        Spacer()
+                    }
 
-                if item.participantCount > 0 {
                     Text("\(item.participantCount.formatted()) joined")
                         .font(.caption)
                         .foregroundStyle(.white.opacity(0.75))
+                } else {
+                    Text("\(item.category.emoji) \(item.category.rawValue)")
+                        .font(.caption)
+                        .foregroundStyle(.white.opacity(0.9))
                 }
             }
             .padding(12)
         }
         .clipShape(RoundedRectangle(cornerRadius: 16))
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(item.title). \(Int(item.communityProgress * 100)) percent community progress. \(item.participantCount) joined.")
+        .accessibilityLabel(item.hasCommunityStats
+            ? "\(item.title). \(Int(item.communityProgress * 100)) percent community progress. \(item.participantCount) joined."
+            : "\(item.title). \(item.category.rawValue).")
     }
 
     /// Map GoalCategory to a distinct card accent color using VGTheme.
