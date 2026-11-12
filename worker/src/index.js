@@ -18,6 +18,8 @@
 // SECURITY: all client-supplied fields are type-coerced and length-clamped
 // before prompt construction (see sanitizeGoals) so a client holding the
 // token still cannot inflate input-token spend or crash the worker.
+// SECURITY: `season` is allowlisted (resolveSeason) and mapped to a fixed
+// server-side sentence; the client string is never placed in the prompt.
 
 const STATIC_SUGGESTIONS = [
   "Read for 15 minutes daily",
@@ -31,6 +33,23 @@ const MAX_GOALS = 8;
 const MAX_TITLE_LENGTH = 80;
 const MAX_CATEGORY_LENGTH = 40;
 const MAX_STREAK = 36500; // ~100 years; anything above is a forged payload
+
+// Season context. The client sends a season name; only an exact match against
+// this allowlist selects a sentence, and only these fixed server-side strings
+// ever reach the prompt — the raw client value is never interpolated.
+// Anything else (missing, wrong type, unknown, wrong case) falls back to
+// "evergreen". Keys mirror the iOS Season enum's raw values.
+const SEASON_CONTEXT = new Map([
+  ["holiday", "Context: the user is in the busy end-of-year holiday season. Acknowledge that routines are harder to keep right now and that small, consistent wins still count. Do not name any specific holiday and do not assume cold weather."],
+  ["newYear", "Context: it is the start of a new year, when many people are setting fresh intentions. Favor steady, realistic progress over dramatic resolutions."],
+  ["summer", "Context: it is the middle of the year, when routines often shift with travel and changing schedules. Encourage keeping momentum through the change of pace. Do not assume any particular weather."],
+  ["evergreen", "Context: this is an ordinary stretch of the year. Encourage steady, everyday consistency."],
+]);
+
+/// Returns the allowlisted season key for a raw client value. Never throws.
+function resolveSeason(raw) {
+  return typeof raw === "string" && SEASON_CONTEXT.has(raw) ? raw : "evergreen";
+}
 
 /// Coerces the raw goals value into a bounded array of { title, category }
 /// plain strings. Non-objects, nulls, and non-string fields are dropped or
@@ -153,6 +172,7 @@ export default {
       ? Math.trunc(body.streak)
       : 0;
     const streak = Math.min(Math.max(rawStreak, 0), MAX_STREAK);
+    const seasonSentence = SEASON_CONTEXT.get(resolveSeason(body.season));
 
     // (5) Build prompt server-side — prompt construction is server-side per D-10
     let prompt;
@@ -160,12 +180,12 @@ export default {
 
     if (type === "motivation") {
       const goalTitles = goals.map(g => g.title).join(", ");
-      prompt = `You are a warm, personal wellness coach. The user has a ${streak}-day streak and is working on: ${goalTitles || "personal goals"}. Write a motivational message in 2-3 sentences, under 40 words. Be warm, personal, and specific to their goals. Do not use generic platitudes. Plain text only — no markdown, no headings, no title line; the app renders your reply verbatim.`;
+      prompt = `You are a warm, personal wellness coach. The user has a ${streak}-day streak and is working on: ${goalTitles || "personal goals"}. Write a motivational message in 2-3 sentences, under 40 words. Be warm, personal, and specific to their goals. Do not use generic platitudes. Plain text only — no markdown, no headings, no title line; the app renders your reply verbatim. ${seasonSentence}`;
       maxTokens = 150;
     } else {
       // type === "suggestions"
       const goalTitles = goals.map(g => `${g.title} (${g.category})`).join(", ");
-      prompt = `The user is already working on these goals: ${goalTitles || "personal growth"}. Suggest exactly 3 new, specific, actionable goals that complement their existing ones. Return ONLY a raw JSON array of 3 strings. No markdown, no code fences, no explanation. Example: ["Goal 1", "Goal 2", "Goal 3"]`;
+      prompt = `The user is already working on these goals: ${goalTitles || "personal growth"}. Suggest exactly 3 new, specific, actionable goals that complement their existing ones. Return ONLY a raw JSON array of 3 strings. No markdown, no code fences, no explanation. Example: ["Goal 1", "Goal 2", "Goal 3"] ${seasonSentence}`;
       maxTokens = 200;
     }
 

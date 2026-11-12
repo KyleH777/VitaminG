@@ -13,6 +13,18 @@ struct AIRequest: Codable {
     let goals: [GoalPayload]
     let streak: Int
     let token: String
+    /// Season.rawValue ("holiday" | "newYear" | "summer" | "evergreen"). Optional so older
+    /// Worker builds ignore it; the Worker allowlists it and maps it to a fixed server-side
+    /// sentence — the raw string never reaches the prompt. Omitted from JSON when nil.
+    let season: String?
+
+    init(type: String, goals: [GoalPayload], streak: Int, token: String, season: Season? = nil) {
+        self.type = type
+        self.goals = goals
+        self.streak = streak
+        self.token = token
+        self.season = season?.rawValue
+    }
 }
 
 struct MotivationResponse: Codable {
@@ -107,19 +119,21 @@ final class AIProxyService: AIProxyServiceProtocol {
     private static let suggestionsKeyPrefix = "vg_suggestions_"
 
     /// Returns the UserDefaults key for today's motivation copy.
-    /// Format: "vg_motivation_YYYY-MM-DD" in the user's local timezone.
-    private static func motivationKey(for date: Date) -> String {
-        motivationKeyPrefix + keyDateFormatter.string(from: date)
+    /// Format: "vg_motivation_YYYY-MM-DD_<season>" in the user's local timezone.
+    /// The season suffix means copy cached before a season change is never reused.
+    static func motivationKey(for date: Date, season: Season) -> String {
+        motivationKeyPrefix + keyDateFormatter.string(from: date) + "_" + season.rawValue
     }
 
     /// Returns the UserDefaults key for today's suggestions array.
-    /// Format: "vg_suggestions_YYYY-MM-DD" in the user's local timezone.
-    private static func suggestionsKey(for date: Date) -> String {
-        suggestionsKeyPrefix + keyDateFormatter.string(from: date)
+    /// Format: "vg_suggestions_YYYY-MM-DD_<season>" in the user's local timezone.
+    static func suggestionsKey(for date: Date, season: Season) -> String {
+        suggestionsKeyPrefix + keyDateFormatter.string(from: date) + "_" + season.rawValue
     }
 
-    /// Removes stale date-keyed cache entries so UserDefaults doesn't grow by
-    /// two keys per day forever. Keeps only the key for `today`.
+    /// Removes stale cache entries so UserDefaults doesn't grow by two keys per day forever.
+    /// Keeps only today's keys for the current season; older dates, other seasons, and the
+    /// pre-season "vg_motivation_YYYY-MM-DD" format all share the prefixes and are removed.
     private static func pruneStaleCacheKeys(keeping todayMotivation: String, _ todaySuggestions: String) {
         let defaults = UserDefaults.standard
         for key in defaults.dictionaryRepresentation().keys {
@@ -152,8 +166,9 @@ final class AIProxyService: AIProxyServiceProtocol {
     /// Only successful Claude responses are written to the cache (not fallback text).
     func fetchMotivation(goals: [GoalPayload], streak: Int) async -> MotivationResult {
         let today = Calendar.current.startOfDay(for: Date())
-        let key = Self.motivationKey(for: today)
-        Self.pruneStaleCacheKeys(keeping: key, Self.suggestionsKey(for: today))
+        let season = Season.current()
+        let key = Self.motivationKey(for: today, season: season)
+        Self.pruneStaleCacheKeys(keeping: key, Self.suggestionsKey(for: today, season: season))
 
         // Cache hit: return stored copy as .claude without network call (Test 1)
         // Sanitized on read so copies cached before markdown stripping existed are cleaned too.
@@ -162,7 +177,7 @@ final class AIProxyService: AIProxyServiceProtocol {
         }
 
         // Network path
-        let payload = AIRequest(type: "motivation", goals: goals, streak: streak, token: Self.workerToken)
+        let payload = AIRequest(type: "motivation", goals: goals, streak: streak, token: Self.workerToken, season: season)
         do {
             let data = try await post(payload)
             let response = try JSONDecoder().decode(MotivationResponse.self, from: data)
@@ -185,8 +200,9 @@ final class AIProxyService: AIProxyServiceProtocol {
     /// Suggestions are stored as JSON-encoded Data (not [String]) per Pitfall 1 / T-28-05.
     func fetchSuggestions(goals: [GoalPayload]) async -> [String] {
         let today = Calendar.current.startOfDay(for: Date())
-        let key = Self.suggestionsKey(for: today)
-        Self.pruneStaleCacheKeys(keeping: Self.motivationKey(for: today), key)
+        let season = Season.current()
+        let key = Self.suggestionsKey(for: today, season: season)
+        Self.pruneStaleCacheKeys(keeping: Self.motivationKey(for: today, season: season), key)
 
         // Cache hit: decode [String] from JSON Data (Pitfall 1: not UserDefaults set([String]) — only Data)
         if let cachedData = UserDefaults.standard.data(forKey: key),
@@ -195,7 +211,7 @@ final class AIProxyService: AIProxyServiceProtocol {
         }
 
         // Network path
-        let payload = AIRequest(type: "suggestions", goals: goals, streak: 0, token: Self.workerToken)
+        let payload = AIRequest(type: "suggestions", goals: goals, streak: 0, token: Self.workerToken, season: season)
         do {
             let data = try await post(payload)
             let response = try JSONDecoder().decode(SuggestionsResponse.self, from: data)
