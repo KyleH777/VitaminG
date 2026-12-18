@@ -14,7 +14,7 @@ Only the current App Store release of Vitamin G receives security updates.
 
 **Please do not open a public GitHub issue for security vulnerabilities.**
 
-Email: **kileharrington@gmail.com**
+Email: **VitaminG.info@gmail.com**
 Subject line: `[SECURITY] Vitamin G — <brief description>`
 
 Include:

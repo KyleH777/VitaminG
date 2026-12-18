@@ -146,7 +146,9 @@ struct ProfileEditSheet: View {
         } header: {
             Text("Motto")
         } footer: {
-            Text("A short bio shown on your public profile.")
+            Text(FeatureFlags.socialEnabled
+                 ? "A short bio shown on your public profile."
+                 : "A few words to live by. Only you can see this.")
                 .font(.caption).fontDesign(.rounded)
         }
     }

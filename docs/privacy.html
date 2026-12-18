@@ -26,9 +26,11 @@
 <body>
 
 <h1>Privacy Policy</h1>
-<p class="meta">Vitamin G &mdash; Last updated: November 15, 2026</p>
+<p class="meta">Vitamin G &mdash; Last updated: December 18, 2026</p>
 
-<p>Vitamin G (&ldquo;the app,&rdquo; &ldquo;we,&rdquo; &ldquo;our&rdquo;) is a goal-tracking and gratitude app for iOS developed by Kyle Harrington. Your privacy matters to us. This policy explains what data we collect, how we use it, and the choices you have.</p>
+<p>Vitamin G (&ldquo;the app,&rdquo; &ldquo;we,&rdquo; &ldquo;our&rdquo;) is a goal-tracking and gratitude app for iOS developed by Kyle Harrington. Your privacy matters to us. This policy explains what data the app handles, how it is used, and the choices you have.</p>
+
+<p><strong>The short version:</strong> everything you write in Vitamin G is private to you. The app has no public profiles, community feed, or way for other users to see your goals. Your data stays on your device and in your own iCloud account, unless you turn on the optional AI feature described below or choose to share something yourself.</p>
 
 <hr>
 
@@ -36,17 +38,17 @@
 
 <h2>1a. Data You Provide</h2>
 <ul>
-  <li><strong>Display name and username</strong> — chosen during onboarding, stored on your device and in your private iCloud account via CloudKit.</li>
+  <li><strong>Profile</strong> — your display name and an optional short bio. Stored on your device and in your private iCloud account via CloudKit.</li>
   <li><strong>Goals and completion records</strong> — all goal titles, descriptions, tiers, frequencies, and check-in history. Stored locally via SwiftData and synced to your private iCloud account.</li>
-  <li><strong>Gratitude entries and daily wins</strong> — stored locally and synced to your private iCloud account.</li>
-  <li><strong>Profile photo</strong> — optionally uploaded. Stored in your private iCloud account. Only shared publicly if you explicitly enable your public profile.</li>
-  <li><strong>Community posts</strong> — if you post to the community feed, your post text, selected category, display name, and avatar color are stored in the CloudKit public database and visible to other users.</li>
+  <li><strong>Gratitude entries, daily wins, and moods</strong> — stored locally and synced to your private iCloud account.</li>
+  <li><strong>Challenge entries</strong> — check-ins and anything you choose to log in a challenge, such as food entries, spending notes, or progress photos. Stored locally and synced to your private iCloud account.</li>
+  <li><strong>Profile photo</strong> — optional. Stored on your device and in your private iCloud account. It is not shown to other users.</li>
 </ul>
 
 <h2>1b. Data Collected Automatically</h2>
 <ul>
-  <li><strong>Apple Sign-In identifier</strong> — a stable, app-scoped user ID provided by Apple. We do not receive your email address unless you choose to share it.</li>
-  <li><strong>App analytics</strong> — anonymous usage metrics (goal counts, check-in activity, streak length) are computed on-device and may be exported by you via the Analytics export feature. We do not send analytics to any external server.</li>
+  <li><strong>Apple Sign-In identifier</strong> — a stable, app-scoped user ID provided by Apple, stored on your device. Apple may ask whether to share your name and email address when you sign in. The app uses your name to fill in your display name and does not save your email address.</li>
+  <li><strong>Progress statistics</strong> — figures such as completion rates and streak length are computed on your device for you to see. You can export them as a CSV file. We do not send them to any server.</li>
   <li><strong>Network connectivity status</strong> — monitored on-device only to show an offline banner. Not stored or transmitted.</li>
 </ul>
 
@@ -64,8 +66,8 @@
 <ul>
   <li><strong>Goal tracking and reminders</strong> — your goals and check-in history power the streak engine, progress rings, and daily local push notifications. All computation happens on-device.</li>
   <li><strong>iCloud sync</strong> — your private data syncs across your own Apple devices via CloudKit. We cannot access your private CloudKit data.</li>
-  <li><strong>AI personalization (optional, off by default)</strong> — the app asks for your permission before using AI. If you turn on &ldquo;Personalize with AI,&rdquo; the app sends the titles of your top goals (the text you wrote), each goal&rsquo;s tier, your current streak length, and the current season to a Cloudflare Worker proxy operated by Kyle Harrington. The proxy forwards that text to Anthropic&rsquo;s Claude API, which writes your daily motivation message and goal suggestions, and returns the response. Your name, username, Apple ID, photos, and community posts are not sent. Because goal titles are free text you write, they may contain personal information if you include it. If you leave the setting off, nothing is sent and the app shows a built-in quote and starter goals instead. You can turn the setting off at any time in Settings &rsaquo; Privacy. Anthropic&rsquo;s privacy policy governs their handling of API data.</li>
-  <li><strong>Community features</strong> — community posts are stored in CloudKit&rsquo;s public database and visible to all users. Posts you delete are removed from the database.</li>
+  <li><strong>AI personalization (optional, off by default)</strong> — the app asks for your permission before using AI. If you turn on &ldquo;Personalize with AI,&rdquo; the app sends the titles of your top goals (the text you wrote), each goal&rsquo;s tier, your current streak length, and the current season to a Cloudflare Worker proxy operated by Kyle Harrington. The proxy forwards that text to Anthropic&rsquo;s Claude API, which writes your daily motivation message and goal suggestions, and returns the response. Your name, Apple ID, photos, gratitude entries, and moods are not sent. As with any internet request, the proxy receives your IP address; it is used only to limit excessive requests. Because goal titles are free text you write, they may contain personal information if you include it. If you leave the setting off, nothing is sent and the app shows a built-in quote and starter goals instead. You can turn the setting off at any time in Settings &rsaquo; Privacy. Anthropic&rsquo;s privacy policy governs their handling of API data.</li>
+  <li><strong>Sharing</strong> — nothing is shared automatically. When you finish a goal, you can choose to share it using the standard iOS share sheet. You pick the app and the recipient, and that app&rsquo;s own privacy policy applies.</li>
   <li><strong>Widgets and Apple Watch</strong> — your goal data is shared between the app, widget, and Watch app via a shared App Group container on your device and via WatchConnectivity. This data does not leave your device ecosystem.</li>
 </ul>
 
@@ -84,8 +86,8 @@
   <tbody>
     <tr style="border-bottom:1px solid #f0e8e0;">
       <td style="padding:8px 4px;">Apple iCloud / CloudKit</td>
-      <td style="padding:8px 4px;">Private data sync; community feed storage</td>
-      <td style="padding:8px 4px;">Goals, profile, community posts</td>
+      <td style="padding:8px 4px;">Private data sync</td>
+      <td style="padding:8px 4px;">Goals, profile, entries, and photos, in your private iCloud account only</td>
     </tr>
     <tr style="border-bottom:1px solid #f0e8e0;">
       <td style="padding:8px 4px;">Apple Sign In</td>
@@ -115,9 +117,9 @@
 <h2>4. Data Retention and Deletion</h2>
 <ul>
   <li><strong>Local data</strong> — stored on your device and deleted when you delete the app.</li>
-  <li><strong>iCloud data</strong> — stored in your personal iCloud account. You can delete it at any time via Settings &rsaquo; [your name] &rsaquo; iCloud &rsaquo; Manage Account Storage, or by using the &ldquo;Delete Account&rdquo; option inside the app.</li>
-  <li><strong>Community posts</strong> — you can delete any post you have made from within the app. Deletion removes it from the CloudKit public database.</li>
-  <li><strong>Account deletion</strong> — the &ldquo;Delete Account&rdquo; option in Settings permanently removes your profile and associated public data from our CloudKit records. Private iCloud data is controlled by your Apple ID.</li>
+  <li><strong>iCloud data</strong> — stored in your personal iCloud account, which we cannot access. You can delete it at any time in iOS Settings &rsaquo; [your name] &rsaquo; iCloud &rsaquo; Manage Account Storage.</li>
+  <li><strong>Public data from earlier test versions</strong> — early test versions of the app had optional public profiles and shared goals. These are now switched off. If you used them, you can delete your public profile, username, and shared goals with &ldquo;Remove My Public Data&rdquo; in Settings &rsaquo; Privacy (shown only if you have any), or contact us to have anything else you posted removed.</li>
+  <li><strong>Account deletion</strong> — the &ldquo;Delete Account&rdquo; option in Settings permanently erases your data from the app on your device, along with any public profile or shared goals from earlier test versions. To confirm that no copy remains in your private iCloud account, use the iCloud settings above.</li>
 </ul>
 
 <hr>
@@ -125,7 +127,7 @@
 <h2>5. Permissions</h2>
 <ul>
   <li><strong>Notifications</strong> — used for daily goal reminders and streak-at-risk alerts. Always optional; you can revoke permission in iOS Settings at any time.</li>
-  <li><strong>Camera / Photo Library</strong> — used only if you upload a profile photo or transformation photo. Images are stored in your private iCloud account. You can revoke permission in iOS Settings.</li>
+  <li><strong>Camera / Photo Library</strong> — used only if you add a profile photo or a progress photo. Images are stored on your device and in your private iCloud account. You can revoke permission in iOS Settings.</li>
   <li><strong>Face ID / Touch ID</strong> — used for the optional biometric app lock. Biometric data never leaves your device; we only receive a pass/fail result from iOS.</li>
 </ul>
 
@@ -137,19 +139,19 @@
 <hr>
 
 <h2>7. Your Rights</h2>
-<p>Depending on your jurisdiction, you may have the right to access, correct, or delete your personal data. Because most of your data lives in your own iCloud account, you can exercise these rights directly through Apple&rsquo;s iCloud settings. For community-posted data or any other requests, contact us at the address below.</p>
+<p>Depending on your jurisdiction, you may have the right to access, correct, or delete your personal data. Because most of your data lives in your own iCloud account, you can exercise these rights directly through Apple&rsquo;s iCloud settings. For any other requests, contact us at the address below.</p>
 
 <hr>
 
 <h2>8. Changes to This Policy</h2>
-<p>We may update this policy from time to time. The &ldquo;Last updated&rdquo; date at the top of this page reflects the most recent revision. Continued use of the app after changes constitutes acceptance of the updated policy.</p>
+<p>We may update this policy from time to time. The &ldquo;Last updated&rdquo; date at the top of this page reflects the most recent revision. If we bring back community features or otherwise change how your data is shared, we will update this policy first. Continued use of the app after changes constitutes acceptance of the updated policy.</p>
 
 <hr>
 
 <h2>9. Contact</h2>
 <p>Questions or requests regarding this privacy policy:<br>
 <strong>Kyle Harrington</strong><br>
-<a href="mailto:kileharrington@gmail.com">kileharrington@gmail.com</a></p>
+<a href="mailto:VitaminG.info@gmail.com">VitaminG.info@gmail.com</a></p>
 
 </body>
 </html>

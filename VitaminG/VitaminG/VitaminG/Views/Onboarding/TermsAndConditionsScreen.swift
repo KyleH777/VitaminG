@@ -101,7 +101,7 @@ struct TermsAndConditionsScreen: View {
     // MARK: - Private
 
     private var termsURL: URL? {
-        Bundle.main.url(forResource: "Vitamin_G_Terms_and_Conditions_v2", withExtension: "pdf")
+        Bundle.main.url(forResource: "Vitamin_G_Terms_and_Conditions_v3", withExtension: "pdf")
     }
 
     private func agree() {
