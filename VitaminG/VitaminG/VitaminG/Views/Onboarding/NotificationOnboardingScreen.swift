@@ -47,7 +47,7 @@ struct NotificationOnboardingScreen: View {
                                 .foregroundStyle(VGTheme.sand)
                             Text("now")
                                 .font(.caption2)
-                                .foregroundStyle(VGTheme.muted)
+                                .foregroundStyle(VGTheme.onDarkMuted)
                         }
                         Spacer()
                     }
@@ -60,7 +60,7 @@ struct NotificationOnboardingScreen: View {
 
                     Text(Season.current().notificationPreview)
                         .font(.callout.weight(.light))
-                        .foregroundStyle(VGTheme.sand.opacity(0.7))
+                        .foregroundStyle(VGTheme.sand)
                         .lineSpacing(4)
                         .lineLimit(2)
                 }
@@ -87,7 +87,7 @@ struct NotificationOnboardingScreen: View {
 
                     Text("One daily nudge at the time you choose. No noise — just your reminder to keep going.")
                         .font(.callout.weight(.light))
-                        .foregroundStyle(VGTheme.muted)
+                        .foregroundStyle(VGTheme.onDarkMuted)
                         .lineSpacing(4)
                         .fixedSize(horizontal: false, vertical: true)
                 }
@@ -112,7 +112,7 @@ struct NotificationOnboardingScreen: View {
                 Button(action: skip) {
                     Text("Maybe later")
                         .font(.callout)
-                        .foregroundStyle(VGTheme.sand.opacity(0.55))
+                        .foregroundStyle(VGTheme.onDarkMuted)
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 10)
                 }

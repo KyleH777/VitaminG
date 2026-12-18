@@ -33,7 +33,7 @@ struct TermsAndConditionsScreen: View {
                 .padding(.bottom, 20)
 
                 // Step bar — T&C is step 0 in the 7-step flow
-                StepBarView(current: 0, total: 7)
+                StepBarView(current: OnboardingStep.termsAndConditions.progress, total: OnboardingStep.progressTotal)
                     .padding(.bottom, 28)
 
                 // Headline

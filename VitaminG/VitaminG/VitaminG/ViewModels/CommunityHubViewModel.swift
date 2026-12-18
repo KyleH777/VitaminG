@@ -174,7 +174,7 @@ final class CommunityHubViewModel {
         let twoHoursAgo = Date().addingTimeInterval(-7200)
         activeUsers = a.filter { $0.lastActiveDate > twoHoursAgo }
         glowingUser = GlowingSelector.selectGlowingUser(from: glow)
-        feedPosts = feed
+        feedPosts = FeedModeration.visible(feed)
         receivedApplause = appl
     }
 
@@ -224,6 +224,9 @@ final class CommunityHubViewModel {
     /// Delegates post reporting to CommunityService.reportPost.
     /// Returns new report count on success, -1 on failure.
     func reportPost(recordID: CKRecord.ID, reporterID: String) async -> Int {
+        // Remember the report locally first so the post stays hidden for this user even if
+        // the network call fails or the server threshold has not been reached.
+        HiddenContentStore.hide(postID: recordID.recordName)
         do {
             return try await CommunityService.reportPost(
                 recordID: recordID,
@@ -232,6 +235,15 @@ final class CommunityHubViewModel {
         } catch {
             return -1
         }
+    }
+
+    // MARK: - Block author
+
+    /// Blocks the author of `post` and removes their posts from the loaded feed.
+    func blockAuthor(of post: CKRecord) {
+        guard let authorID = FeedModeration.authorID(of: post) else { return }
+        BlockListService.blockUser(appleUserID: authorID)
+        feedPosts = FeedModeration.visible(feedPosts)
     }
 
     // MARK: - Write reply

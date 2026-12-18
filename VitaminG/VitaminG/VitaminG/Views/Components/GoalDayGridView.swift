@@ -162,7 +162,7 @@ struct GoalDayGridView: View {
 
             // Column headers: M T W T F S S
             LazyVGrid(columns: columns, spacing: 8) {
-                ForEach(dayHeaders, id: \.self) { header in
+                ForEach(Array(dayHeaders.enumerated()), id: \.offset) { _, header in
                     Text(header)
                         .font(.callout.weight(.semibold))
                         .textCase(.uppercase)

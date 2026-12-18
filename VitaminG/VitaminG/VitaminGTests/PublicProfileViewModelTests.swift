@@ -60,7 +60,7 @@ final class PublicProfileViewModelTests: XCTestCase {
         sut.fetchProfile(recordID: "nonet")
         try await Task.sleep(nanoseconds: 50_000_000)
         if case .error(let msg) = sut.state {
-            XCTAssert(msg.contains("internet connection"), "Error message was: \(msg)")
+            XCTAssert(msg.contains("Check your connection"), "Error message was: \(msg)")
         } else {
             XCTFail("Expected .error, got \(sut.state)")
         }

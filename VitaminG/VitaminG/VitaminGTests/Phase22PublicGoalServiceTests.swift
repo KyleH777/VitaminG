@@ -110,6 +110,8 @@ final class Phase22PublicGoalServiceTests: XCTestCase {
 
         try context.save()
 
+        FeatureFlags.socialEnabledOverride = true
+        defer { FeatureFlags.socialEnabledOverride = nil }
         var writtenGoalIDs: [String] = []
         await PublicGoalService.backfillPublicGoals(
             goals: [alreadySynced, needsSync, privateGoal],

@@ -26,7 +26,7 @@ struct NudgeTimePickerScreen: View {
             .overlay(
                 VStack(alignment: .leading, spacing: 0) {
                     // Step bar
-                    StepBarView(current: 6, total: 8)
+                    StepBarView(current: OnboardingStep.nudgeTimePicker.progress, total: OnboardingStep.progressTotal)
                         .padding(.top, 16)
                         .padding(.horizontal, 24)
 

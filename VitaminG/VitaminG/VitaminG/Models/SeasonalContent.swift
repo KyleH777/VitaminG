@@ -78,7 +78,7 @@ enum Season: String, CaseIterable {
     var heroSubtitle: String {
         switch self {
         case .holiday:            return "Daily movement · Gratitude check-ins · Accountability"
-        case .newYear, .evergreen: return "One grateful moment a day · Gentle reminders · Community"
+        case .newYear, .evergreen: return "One grateful moment a day · Gentle reminders · Your own pace"
         case .summer:             return "Daily workouts · Nutrition plans · Accountability check-ins"
         }
     }

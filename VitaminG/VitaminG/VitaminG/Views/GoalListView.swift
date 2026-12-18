@@ -10,9 +10,7 @@ struct GoalListView: View {
 
     @State private var viewModel = GoalViewModel()
     @State private var showingGoalEntryChoice = false
-    @State private var showingWizard = false
-    @State private var wizardStartStep: Int = 0
-    @State private var pendingPremadeGoal: (title: String, category: GoalCategory)? = nil
+    @State private var wizardRequest: GoalWizardRequest?
     @State private var goalToDelete: Goal?
     @State private var showingDeleteConfirmation = false
     @State private var sortOption: SortOption = .byTier
@@ -26,13 +24,13 @@ struct GoalListView: View {
     private var hasAnyGoals: Bool { !goals.isEmpty }
     private var sortedGoals: [Goal] { GoalSorter.sort(goals, by: sortOption) }
     private func goals(for tier: GoalTier) -> [Goal] { sortedGoals.filter { $0.tier == tier } }
-    private var primaryChallenge: UserChallenge? {
-        userChallenges.first(where: { $0.statusRaw == "active" })
+    private var activeChallenges: [UserChallenge] {
+        userChallenges.filter { $0.statusRaw == "active" }
     }
 
     var body: some View {
         Group {
-            if hasAnyGoals {
+            if hasAnyGoals || !activeChallenges.isEmpty {
                 goalScrollView
             } else {
                 EmptyStateView { showingGoalEntryChoice = true }
@@ -57,25 +55,21 @@ struct GoalListView: View {
         .sheet(isPresented: $showingGoalEntryChoice) {
             GoalEntryChoiceView(
                 onSelectWizard: { step in
-                    wizardStartStep = step
-                    pendingPremadeGoal = nil
                     showingGoalEntryChoice = false
                     DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) {
-                        showingWizard = true
+                        wizardRequest = GoalWizardRequest(startStep: step)
                     }
                 },
                 onSelectPremade: { title, category in
-                    wizardStartStep = 2
-                    pendingPremadeGoal = (title, category)
                     showingGoalEntryChoice = false
                     DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) {
-                        showingWizard = true
+                        wizardRequest = GoalWizardRequest(startStep: 2, premadeGoal: (title, category))
                     }
                 }
             )
         }
-        .sheet(isPresented: $showingWizard) {
-            GoalCreationWizardView(startAtStep: wizardStartStep, premadeGoal: pendingPremadeGoal)
+        .sheet(item: $wizardRequest) { request in
+            GoalCreationWizardView(startAtStep: request.startStep, premadeGoal: request.premadeGoal)
         }
         .confirmationDialog("Delete this goal?", isPresented: $showingDeleteConfirmation, titleVisibility: .visible) {
             Button("Delete", role: .destructive) {
@@ -116,7 +110,7 @@ struct GoalListView: View {
                     threshold: milestone.threshold,
                     goalTitle: matchedGoal?.title ?? "",
                     streakCount: StreakEngine.currentStreak(from: matchedGoal?.completionEvents ?? []),
-                    onShareToCommunity: {
+                    onShareToCommunity: !FeatureFlags.socialEnabled ? nil : {
                         if let matchedGoal {
                             viewModel.shareGoalMilestone(
                                 goalID: milestone.goalID,
@@ -162,9 +156,12 @@ struct GoalListView: View {
                 .padding(.top, 20)
                 .padding(.bottom, 4)
 
-                if let challenge = primaryChallenge {
-                    ChallengeHeroCard(challenge: challenge)
-                        .padding(.horizontal, 16)
+                ForEach(activeChallenges) { challenge in
+                    NavigationLink(value: AppRoute.challengeDetail(challenge)) {
+                        ChallengeHeroCard(challenge: challenge)
+                    }
+                    .buttonStyle(GoalRowButtonStyle())
+                    .padding(.horizontal, 16)
                 }
 
                 if sortOption == .byCompletionStatus {
@@ -257,6 +254,9 @@ private struct ChallengeHeroCard: View {
         return min(1.0, Double(dayNumber) / max(1, total))
     }
     private let weekDays = ["M","T","W","T","F","S","S"]
+    private var checkedInDays: [Bool] { challenge.checkedInDaysThisWeek() }
+    private var checkedInToday: Bool { challenge.isCheckedIn() }
+    private var statusText: String { checkedInToday ? "Checked in today" : "Check in today" }
 
     var body: some View {
         ZStack(alignment: .topTrailing) {
@@ -268,7 +268,7 @@ private struct ChallengeHeroCard: View {
             VStack(alignment: .leading, spacing: 0) {
                 Text(category.uppercased())
                     .font(.caption2.weight(.bold))
-                    .foregroundStyle(VGTheme.muted)
+                    .foregroundStyle(VGTheme.onDarkMuted)
                     .kerning(1.2)
                     .padding(.bottom, 12)
                     .accessibilityHidden(true)
@@ -289,13 +289,13 @@ private struct ChallengeHeroCard: View {
                             .lineLimit(2)
                         Text("\(daysRemaining) days remaining")
                             .font(.caption)
-                            .foregroundStyle(VGTheme.muted)
+                            .foregroundStyle(VGTheme.onDarkMuted)
                         HStack(spacing: 5) {
-                            Circle().fill(VGTheme.sage).frame(width: 8, height: 8)
+                            Circle().fill(checkedInToday ? VGTheme.onDarkSage : VGTheme.onDarkAccent).frame(width: 8, height: 8)
                                 .accessibilityHidden(true)
-                            Text("On track")
+                            Text(statusText)
                                 .font(.caption.weight(.medium))
-                                .foregroundStyle(VGTheme.sage)
+                                .foregroundStyle(checkedInToday ? VGTheme.onDarkSage : VGTheme.onDarkAccent)
                         }
                         .padding(.top, 4)
                     }
@@ -306,11 +306,11 @@ private struct ChallengeHeroCard: View {
                     ForEach(Array(weekDays.enumerated()), id: \.offset) { i, day in
                         VStack(spacing: 4) {
                             RoundedRectangle(cornerRadius: 4)
-                                .fill(i < 5 ? VGTheme.terraSoft.opacity(0.7) : VGTheme.separator)
+                                .fill(checkedInDays[i] ? VGTheme.terraSoft : VGTheme.sand.opacity(0.15))
                                 .frame(height: 28)
                             Text(day)
                                 .font(.caption2)
-                                .foregroundStyle(VGTheme.muted)
+                                .foregroundStyle(VGTheme.onDarkMuted)
                         }
                         .frame(maxWidth: .infinity)
                     }
@@ -329,7 +329,7 @@ private struct ChallengeHeroCard: View {
         .clipShape(RoundedRectangle(cornerRadius: 18))
         .shadow(color: VGTheme.clay.opacity(0.3), radius: 12, y: 4)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(challengeName) community challenge, day \(dayNumber), \(daysRemaining) days remaining, on track")
+        .accessibilityLabel("\(challengeName) challenge, day \(dayNumber), \(daysRemaining) days remaining, \(statusText)")
     }
 }
 

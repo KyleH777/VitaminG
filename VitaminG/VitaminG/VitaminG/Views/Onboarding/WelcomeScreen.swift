@@ -120,7 +120,7 @@ struct WelcomeScreen: View {
                             .accessibilityHidden(true)
                         Text("YOUR DAILY DOSE")
                             .font(.caption2.weight(.semibold))
-                            .foregroundStyle(VGTheme.sand.opacity(0.7))
+                            .foregroundStyle(VGTheme.onDarkMuted)
                             .kerning(1.5)
                     }
                     .padding(.horizontal, 14)
@@ -134,9 +134,9 @@ struct WelcomeScreen: View {
                     .accessibilityHidden(true)
 
                     // Tagline — moved above app icon per D-02
-                    Text("Goals. Growth. Community.")
+                    Text("Goals. Growth. Gratitude.")
                         .font(.callout.weight(.light))
-                        .foregroundStyle(VGTheme.muted)
+                        .foregroundStyle(VGTheme.onDarkMuted)
                         .kerning(2)
                         .padding(.bottom, 16)
                         .accessibilityHidden(true)

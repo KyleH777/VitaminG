@@ -31,7 +31,7 @@ final class GoalCreationWizardViewModel {
     var selectedFrequency: GoalFrequency = .daily
     var reminderEnabled: Bool = true
     var draftReminderTime: Date = GoalCreationWizardViewModel.defaultReminderTime
-    var isPrivate: Bool = false
+    var isPrivate: Bool = true
     var isLegacy: Bool = false
     var draftStartDate: Date = .now
 
@@ -113,7 +113,7 @@ final class GoalCreationWizardViewModel {
         selectedFrequency = .daily
         reminderEnabled = true
         draftReminderTime = GoalCreationWizardViewModel.defaultReminderTime
-        isPrivate = false
+        isPrivate = true
         isLegacy = false
         draftStartDate = .now
         isEditMode = false

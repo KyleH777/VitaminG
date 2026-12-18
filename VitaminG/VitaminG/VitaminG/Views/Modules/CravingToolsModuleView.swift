@@ -70,7 +70,8 @@ struct CravingToolsModuleView: View {
                     boxBreathingSection
                     Divider().padding(.horizontal, 32)
                     motivationalPromptSection
-                    if let buddyName = userChallenge.buddyDisplayName, !buddyName.isEmpty {
+                    if FeatureFlags.socialEnabled,
+                       let buddyName = userChallenge.buddyDisplayName, !buddyName.isEmpty {
                         Divider().padding(.horizontal, 32)
                         buddyPingSection(buddyName: buddyName)
                     }

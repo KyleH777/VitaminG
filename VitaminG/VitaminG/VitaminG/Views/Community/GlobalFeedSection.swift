@@ -87,9 +87,12 @@ struct GlobalFeedSection: View {
                                 onReport: {
                                     Task { await handleReport(post: post) }
                                 },
-                                onComment: {
-                                    activeReplyPostID = post.recordID.recordName
-                                    showReplySheet = true
+                                // Replies are off for 1.0: they were saved to CloudKit but
+                                // never displayed to anyone.
+                                onBlock: {
+                                    withAnimation(.easeOut(duration: 0.25)) {
+                                        viewModel.blockAuthor(of: post)
+                                    }
                                 }
                             )
                         }
@@ -192,15 +195,12 @@ struct GlobalFeedSection: View {
     // MARK: - Report handler (silent removal at threshold)
 
     private func handleReport(post: CKRecord) async {
-        let count = await viewModel.reportPost(
+        _ = await viewModel.reportPost(
             recordID: post.recordID,
             reporterID: reporterID
         )
-        guard count >= 0 else {
-            // Network failure — do not hide the post; count == -1 signals service error
-            return
-        }
-        // Hide locally — UI-SPEC: silent removal, no success alert
+        // Hide locally right away, even if the network call failed: the report is remembered
+        // in HiddenContentStore, so the post stays hidden for this user.
         withAnimation(.easeOut(duration: 0.25)) {
             viewModel.feedPosts.removeAll { $0.recordID == post.recordID }
         }

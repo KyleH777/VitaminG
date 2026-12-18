@@ -16,6 +16,7 @@ final class Phase18GoalViewModelTests: XCTestCase {
 
     override func setUpWithError() throws {
         container = try ModelContainerFactory.makeContainer(inMemory: true)
+        TestStores.keepAlive(container)
         context = container.mainContext
         viewModel = GoalViewModel()
     }

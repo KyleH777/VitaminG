@@ -29,6 +29,7 @@ enum CommunityService {
 
     // MARK: - Fetch posts by category (CHAL-13)
     static func fetchPosts(category: String, limit: Int = 50) async throws -> [CKRecord] {
+        try FeatureFlags.requireSocial()
         let container = CKContainer.default()
         let db = container.publicCloudDatabase
         let predicate = NSPredicate(format: "category == %@ AND reportCount < 3", category)
@@ -46,6 +47,7 @@ enum CommunityService {
         authorDisplayName: String?,
         authorColorHex: String?
     ) async throws -> CKRecord {
+        try FeatureFlags.requireSocial()
         let container = CKContainer.default()
         let record = CKRecord(recordType: postRecordType)
         record["text"] = InputSanitizer.sanitizeForPublic(text) as CKRecordValue
@@ -76,6 +78,7 @@ enum CommunityService {
         reactionType: ReactionType,
         add: Bool
     ) async throws -> CKRecord {
+        try FeatureFlags.requireSocial()
         let container = CKContainer.default()
         let db = container.publicCloudDatabase
         do {
@@ -99,6 +102,7 @@ enum CommunityService {
     // MARK: - Report post (CHAL-15)
     /// Returns the new report count after de-duplicated insert.
     static func reportPost(recordID: CKRecord.ID, reporterID: String) async throws -> Int {
+        try FeatureFlags.requireSocial()
         let container = CKContainer.default()
         let db = container.publicCloudDatabase
 
@@ -147,6 +151,7 @@ enum CommunityService {
         record["category"] = challengeCategory as CKRecordValue
         record["photoAsset"] = CKAsset(fileURL: tmpURL)
         record["creationEpoch"] = Int(Date().timeIntervalSince1970) as CKRecordValue
+        try FeatureFlags.requireSocial()
         return try await CKContainer.default().publicCloudDatabase.save(record)
     }
 
@@ -193,6 +198,7 @@ extension CommunityService {
         authorColorHex: String,
         photoData: Data? = nil
     ) async {
+        guard FeatureFlags.socialEnabled else { return }
         let db = CKContainer.default().publicCloudDatabase
         let formatter = ISO8601DateFormatter()
         formatter.formatOptions = [.withFullDate, .withDashSeparatorInDate]
@@ -259,6 +265,7 @@ extension CommunityService {
     /// Fetches all GoalGlimpse records for a given dayKey (YYYY-MM-DD).
     /// CKAsset photoFileURL is copied to Application Support before return.
     static func fetchGlimpses(dayKey: String) async throws -> [GoalGlimpseItem] {
+        try FeatureFlags.requireSocial()
         let db = CKContainer.default().publicCloudDatabase
         let predicate = NSPredicate(format: "dayKey == %@", dayKey)
         let query = CKQuery(recordType: glimpseRecordType, predicate: predicate)
@@ -275,6 +282,7 @@ extension CommunityService {
     /// Upserts a UserPresence record for username (one record per user, lastActiveDate updated).
     /// Fire-and-forget — all errors caught silently.
     static func writeUserPresence(username: String, authorColorHex: String) async {
+        guard FeatureFlags.socialEnabled else { return }
         let db = CKContainer.default().publicCloudDatabase
         let sanitizedUsername = InputSanitizer.sanitizeForPublic(username)
         let sanitizedColorHex = InputSanitizer.sanitizeForPublic(authorColorHex)
@@ -304,6 +312,7 @@ extension CommunityService {
 
     /// Fetches users active within the last 2 hours (lastActiveDate > now - 7200s).
     static func fetchActiveUsers() async throws -> [UserPresenceItem] {
+        try FeatureFlags.requireSocial()
         let db = CKContainer.default().publicCloudDatabase
         let twoHoursAgo = Date().addingTimeInterval(-7200)
         let predicate = NSPredicate(format: "lastActiveDate > %@", twoHoursAgo as CVarArg)
@@ -325,6 +334,7 @@ extension CommunityService {
 
     /// Creates an Applause record from giverUsername to recipientUsername.
     static func writeApplause(giverUsername: String, recipientUsername: String) async throws {
+        try FeatureFlags.requireSocial()
         let db = CKContainer.default().publicCloudDatabase
         let record = CKRecord(recordType: applauseRecordType)
         record["giverUsername"] = InputSanitizer.sanitizeForPublic(giverUsername) as CKRecordValue
@@ -344,6 +354,7 @@ extension CommunityService {
     /// Returns the count of Applause records given BY giverUsername (SOC-03).
     /// Read-only, no sort descriptor needed — only the count is required.
     static func fetchApplauseGivenCount(giverUsername: String) async throws -> Int {
+        try FeatureFlags.requireSocial()
         let db = CKContainer.default().publicCloudDatabase
         let sanitized = InputSanitizer.sanitizeForPublic(giverUsername)
         let predicate = NSPredicate(format: "giverUsername == %@", sanitized)
@@ -354,6 +365,7 @@ extension CommunityService {
 
     /// Fetches Applause records received by recipientUsername (most recent first).
     static func fetchReceivedApplause(recipientUsername: String) async throws -> [ApplauseItem] {
+        try FeatureFlags.requireSocial()
         let db = CKContainer.default().publicCloudDatabase
         let sanitized = InputSanitizer.sanitizeForPublic(recipientUsername)
         let predicate = NSPredicate(format: "recipientUsername == %@", sanitized)
@@ -375,6 +387,7 @@ extension CommunityService {
 
     /// Fetches GoalGlimpse records from the past 7 days — used for Glowing This Week eligibility pool.
     static func fetchGlowingUser(dayKey: String) async throws -> [GoalGlimpseItem] {
+        try FeatureFlags.requireSocial()
         let db = CKContainer.default().publicCloudDatabase
         let formatter = ISO8601DateFormatter()
         formatter.formatOptions = [.withFullDate, .withDashSeparatorInDate]
@@ -392,6 +405,7 @@ extension CommunityService {
 
     /// Fetches all non-reported community posts (global feed — no category filter).
     static func fetchGlobalPosts(limit: Int = 50) async throws -> [CKRecord] {
+        try FeatureFlags.requireSocial()
         let db = CKContainer.default().publicCloudDatabase
         let predicate = NSPredicate(format: "reportCount < 3")
         let query = CKQuery(recordType: postRecordType, predicate: predicate)
@@ -432,6 +446,7 @@ extension CommunityService {
             return true
         }
 
+        try FeatureFlags.requireSocial()
         let db = CKContainer.default().publicCloudDatabase
         do {
             _ = try await db.save(record)
@@ -454,6 +469,7 @@ extension CommunityService {
 
     /// Fetches flat replies for a community post, sorted ascending by creationDate.
     static func fetchReplies(parentPostID: String) async throws -> [CommunityReplyItem] {
+        try FeatureFlags.requireSocial()
         let db = CKContainer.default().publicCloudDatabase
         let sanitized = InputSanitizer.sanitizeForPublic(parentPostID)
         let predicate = NSPredicate(format: "parentPostID == %@", sanitized)
@@ -517,6 +533,7 @@ extension CommunityService {
     /// subscription save succeeds but no push is ever delivered — this is a configuration
     /// concern, not a code defect.
     static func registerReactionSubscription(userRecordName: String) async {
+        guard FeatureFlags.socialEnabled else { return }
         let container = CKContainer.default()
         let db = container.publicCloudDatabase
         let subscriptionID = "reaction-received-\(userRecordName)"
@@ -564,6 +581,7 @@ extension CommunityService {
         authorDisplayName: String?,
         authorColorHex: String?
     ) async throws -> CKRecord {
+        try FeatureFlags.requireSocial()
         let db = CKContainer.default().publicCloudDatabase
         let record = CKRecord(recordType: postRecordType)
         let sanitizedAuthor = InputSanitizer.sanitizeForPublic(authorDisplayName ?? "Anonymous")

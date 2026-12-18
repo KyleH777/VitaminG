@@ -38,7 +38,7 @@ struct UsernameScreen: View {
                 .padding(.bottom, 20)
 
                 // Step bar — Username is step 2 of 7
-                StepBarView(current: 2, total: 7)
+                StepBarView(current: OnboardingStep.username.progress, total: OnboardingStep.progressTotal)
                     .padding(.bottom, 28)
 
                 // Field label

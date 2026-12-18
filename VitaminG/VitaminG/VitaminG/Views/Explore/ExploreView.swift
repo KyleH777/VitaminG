@@ -4,6 +4,8 @@ import SwiftData
 struct ExploreView: View {
     @State private var viewModel = ExploreViewModel()
     @State private var aiViewModel = AIViewModel()
+    /// Re-runs the suggestions fetch when the AI permission choice changes (see AIConsent).
+    @AppStorage(AIConsent.storageKey) private var aiConsentRaw: String = AIConsent.Status.undecided.rawValue
     @Environment(\.modelContext) private var modelContext
     @Query private var allGoals: [Goal]
     @Query private var completionEvents: [CompletionEvent]
@@ -71,7 +73,8 @@ struct ExploreView: View {
                 VitaminShelfSection()
 
                 // Section 4: Trending Now (EXPLORE-05) — inserted by Plan 20-04
-                sectionLabel("Trending Now")
+                // With social off this shows a fixed starter list, so it isn't called "trending".
+                sectionLabel(FeatureFlags.socialEnabled ? "Trending Now" : "Goal Ideas")
                 TrendingNowSection(viewModel: viewModel)
 
                 // Section 5: Gifts for Stuck Days (EXPLORE-06) — inserted by Plan 20-04
@@ -93,7 +96,7 @@ struct ExploreView: View {
             .padding(.top, 8)
             .padding(.bottom, 24)
         }
-        .task {
+        .task(id: aiConsentRaw) {
             await aiViewModel.refreshSuggestionsIfNeeded(goals: allGoals, events: completionEvents)
         }
         .background(VGTheme.background.ignoresSafeArea())

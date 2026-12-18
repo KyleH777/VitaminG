@@ -16,6 +16,17 @@ enum OnboardingStep: Hashable {
     case communityGoal
     // .motivationCategories REMOVED (D-05)
     // .createGoal REMOVED (D-16)
+
+    /// New-user screens in order. Usernames only exist for social features.
+    static var flow: [OnboardingStep] {
+        [.termsAndConditions, .name, .username, .profilePicture,
+         .notifications, .nudgeTimePicker, .cameraPermission, .communityGoal]
+            .filter { $0 != .username || FeatureFlags.socialEnabled }
+    }
+
+    /// Position in the new-user flow for StepBarView. Zero for screens outside it.
+    var progress: Int { Self.flow.firstIndex(of: self) ?? 0 }
+    static var progressTotal: Int { flow.count - 1 }
 }
 
 // MARK: - OnboardingView

@@ -26,7 +26,7 @@
 <body>
 
 <h1>Privacy Policy</h1>
-<p class="meta">Vitamin G &mdash; Last updated: June 21, 2026</p>
+<p class="meta">Vitamin G &mdash; Last updated: November 15, 2026</p>
 
 <p>Vitamin G (&ldquo;the app,&rdquo; &ldquo;we,&rdquo; &ldquo;our&rdquo;) is a goal-tracking and gratitude app for iOS developed by Kyle Harrington. Your privacy matters to us. This policy explains what data we collect, how we use it, and the choices you have.</p>
 
@@ -64,7 +64,7 @@
 <ul>
   <li><strong>Goal tracking and reminders</strong> — your goals and check-in history power the streak engine, progress rings, and daily local push notifications. All computation happens on-device.</li>
   <li><strong>iCloud sync</strong> — your private data syncs across your own Apple devices via CloudKit. We cannot access your private CloudKit data.</li>
-  <li><strong>AI-powered suggestions</strong> — if you use the AI motivation or goal suggestion features, the app sends a small anonymized payload (goal count, category, recent activity summary) to a Cloudflare Worker proxy operated by Kyle Harrington. The proxy forwards the request to Anthropic&rsquo;s Claude API and returns the response. No personally identifying information is included in these requests. Anthropic&rsquo;s privacy policy governs their handling of API data.</li>
+  <li><strong>AI personalization (optional, off by default)</strong> — the app asks for your permission before using AI. If you turn on &ldquo;Personalize with AI,&rdquo; the app sends the titles of your top goals (the text you wrote), each goal&rsquo;s tier, your current streak length, and the current season to a Cloudflare Worker proxy operated by Kyle Harrington. The proxy forwards that text to Anthropic&rsquo;s Claude API, which writes your daily motivation message and goal suggestions, and returns the response. Your name, username, Apple ID, photos, and community posts are not sent. Because goal titles are free text you write, they may contain personal information if you include it. If you leave the setting off, nothing is sent and the app shows a built-in quote and starter goals instead. You can turn the setting off at any time in Settings &rsaquo; Privacy. Anthropic&rsquo;s privacy policy governs their handling of API data.</li>
   <li><strong>Community features</strong> — community posts are stored in CloudKit&rsquo;s public database and visible to all users. Posts you delete are removed from the database.</li>
   <li><strong>Widgets and Apple Watch</strong> — your goal data is shared between the app, widget, and Watch app via a shared App Group container on your device and via WatchConnectivity. This data does not leave your device ecosystem.</li>
 </ul>
@@ -100,12 +100,12 @@
     <tr style="border-bottom:1px solid #f0e8e0;">
       <td style="padding:8px 4px;">Cloudflare Workers (proxy)</td>
       <td style="padding:8px 4px;">AI feature relay</td>
-      <td style="padding:8px 4px;">Anonymized goal context (no PII)</td>
+      <td style="padding:8px 4px;">Only if you turn on AI personalization: your top goal titles, their tier, streak length, and season</td>
     </tr>
     <tr>
       <td style="padding:8px 4px;">Anthropic Claude API</td>
       <td style="padding:8px 4px;">AI motivation and goal suggestions</td>
-      <td style="padding:8px 4px;">Anonymized goal context (no PII)</td>
+      <td style="padding:8px 4px;">Only if you turn on AI personalization: your top goal titles, their tier, streak length, and season</td>
     </tr>
   </tbody>
 </table>

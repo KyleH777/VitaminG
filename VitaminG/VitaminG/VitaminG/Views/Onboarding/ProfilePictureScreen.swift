@@ -41,7 +41,7 @@ struct ProfilePictureScreen: View {
                 .padding(.bottom, 20)
 
                 // Step bar
-                StepBarView(current: 3, total: 7)
+                StepBarView(current: OnboardingStep.profilePicture.progress, total: OnboardingStep.progressTotal)
                     .padding(.bottom, 28)
 
                 // Headline
@@ -50,7 +50,7 @@ struct ProfilePictureScreen: View {
                         .font(Font.custom("Georgia", size: 42))
                         .foregroundStyle(VGTheme.clay)
 
-                    Text("Help your community recognize you. You can always change this later.")
+                    Text("Make it yours. You can always change this later.")
                         .font(.subheadline.weight(.light))
                         .foregroundStyle(VGTheme.muted)
                         .lineSpacing(4)

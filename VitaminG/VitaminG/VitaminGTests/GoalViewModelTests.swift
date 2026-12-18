@@ -11,6 +11,7 @@ final class GoalViewModelTests: XCTestCase {
 
     override func setUpWithError() throws {
         container = try ModelContainerFactory.makeContainer(inMemory: true)
+        TestStores.keepAlive(container)
         context = container.mainContext
         sut = GoalViewModel()
     }
@@ -389,6 +390,8 @@ final class GoalViewModelTests: XCTestCase {
             isPrivate: false,
             startDate: nil
         )
+        FeatureFlags.socialEnabledOverride = true
+        defer { FeatureFlags.socialEnabledOverride = nil }
         try sut.updateGoal(goal, input: input, context: context)
 
         XCTAssertEqual(goal.title, "New title")

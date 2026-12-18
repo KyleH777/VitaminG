@@ -62,8 +62,10 @@ struct ProfileView: View {
             }
         }
         .overlay(alignment: .bottom) {
-            ApplauseStreamOverlay(receivedApplause: receivedApplause)
-                .ignoresSafeArea()
+            if FeatureFlags.socialEnabled {
+                ApplauseStreamOverlay(receivedApplause: receivedApplause)
+                    .ignoresSafeArea()
+            }
         }
         .background(VGTheme.background)
         .toolbar(.hidden, for: .navigationBar)
@@ -72,7 +74,8 @@ struct ProfileView: View {
             Task { await viewModel.loadReactionCount() }
         }
         .task {
-            if let username = viewModel.profile?.displayName, !username.isEmpty {
+            if FeatureFlags.socialEnabled,
+               let username = viewModel.profile?.displayName, !username.isEmpty {
                 receivedApplause = (try? await CommunityService.fetchReceivedApplause(recipientUsername: username)) ?? []
             }
         }
@@ -110,7 +113,7 @@ struct ProfileView: View {
                 VStack(alignment: .leading, spacing: 4) {
                     Text("TODAY'S DOSE")
                         .font(.caption2.weight(.semibold))
-                        .foregroundStyle(VGTheme.muted)
+                        .foregroundStyle(VGTheme.onDarkMuted)
                         .kerning(1.0)
                     Text("\u{201C}\(viewModel.todayQuote)\u{201D}")
                         .font(VGTheme.serifItalic(14))
@@ -161,15 +164,16 @@ struct ProfileView: View {
                                 .font(VGTheme.serif(22))
                                 .foregroundStyle(VGTheme.sand)
                         }
-                        if let username = viewModel.profile?.username, !username.isEmpty {
+                        if FeatureFlags.socialEnabled,
+                           let username = viewModel.profile?.username, !username.isEmpty {
                             Text("@\(username)")
                                 .font(.footnote)
                                 .fontDesign(.rounded)
-                                .foregroundStyle(VGTheme.muted)
+                                .foregroundStyle(VGTheme.onDarkMuted)
                         }
                         Text("Vitamin G Member")
                             .font(.caption)
-                            .foregroundStyle(VGTheme.muted)
+                            .foregroundStyle(VGTheme.onDarkMuted)
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
 
@@ -200,8 +204,9 @@ struct ProfileView: View {
                         (String(currentStreak), "Streak",    "\(currentStreak) day streak"),
                         (String(goals.count),   "Goals",     "\(goals.count) goals"),
                         (String(completionEvents.count), "Check-ins", "\(completionEvents.count) check-ins"),
-                        (String(viewModel.reactionCount), "Reactions", "\(viewModel.reactionCount) reactions"),
-                    ]
+                    ] + (FeatureFlags.socialEnabled
+                        ? [(String(viewModel.reactionCount), "Reactions", "\(viewModel.reactionCount) reactions")]
+                        : [])
                     ForEach(Array(stats.enumerated()), id: \.offset) { i, stat in
                         VStack(spacing: 2) {
                             Text(stat.0)
@@ -209,13 +214,13 @@ struct ProfileView: View {
                                 .foregroundStyle(VGTheme.sand)
                             Text(stat.1.uppercased())
                                 .font(.caption2)
-                                .foregroundStyle(VGTheme.muted)
+                                .foregroundStyle(VGTheme.onDarkMuted)
                                 .kerning(0.5)
                         }
                         .frame(maxWidth: .infinity)
                         .accessibilityElement(children: .ignore)
                         .accessibilityLabel(stat.2)
-                        if i < 3 {
+                        if i < stats.count - 1 {
                             Divider()
                                 .background(Color.white.opacity(0.1))
                                 .frame(height: 32)
@@ -230,7 +235,7 @@ struct ProfileView: View {
                     VStack(alignment: .leading, spacing: 8) {
                         Text("HOW ARE YOU FEELING TODAY?")
                             .font(.caption2.weight(.semibold))
-                            .foregroundStyle(VGTheme.muted)
+                            .foregroundStyle(VGTheme.onDarkMuted)
                             .kerning(0.8)
                             .accessibilityAddTraits(.isHeader)
 
@@ -241,12 +246,12 @@ struct ProfileView: View {
                                 Button { logMood(index) } label: {
                                     VStack(spacing: 4) {
                                         Text(mood.0).font(.body)
-                                            .foregroundStyle(isActive ? VGTheme.accentTerra : VGTheme.textSecondary)
+                                            .foregroundStyle(isActive ? VGTheme.onDarkAccent : VGTheme.onDarkMuted)
                                             .shadow(color: isActive && colorScheme == .dark ? VGTheme.accentTerra.opacity(0.6) : .clear, radius: 6)
                                             .accessibilityHidden(true)
                                         Text(mood.1).font(.caption2.weight(isActive ? .semibold : .regular))
                                             .kerning(0.4)
-                                            .foregroundStyle(isActive ? VGTheme.accentTerra : VGTheme.muted)
+                                            .foregroundStyle(isActive ? VGTheme.onDarkAccent : VGTheme.onDarkMuted)
                                     }
                                     .frame(maxWidth: .infinity)
                                     .frame(minHeight: 44)
@@ -270,16 +275,16 @@ struct ProfileView: View {
                         let moods = [("◎", "Amazing"), ("○", "Good"), ("◐", "Okay"), ("◑", "Low"), ("◉", "Push")]
                         Text("Feeling:")
                             .font(.caption)
-                            .foregroundStyle(VGTheme.muted)
+                            .foregroundStyle(VGTheme.onDarkMuted)
                         if let idx = todayMood, idx >= 0, idx < moods.count {
                             Text(moods[idx].1)
                                 .font(.caption.weight(.semibold))
-                                .foregroundStyle(VGTheme.accentTerra)
+                                .foregroundStyle(VGTheme.onDarkAccent)
                         }
                         Spacer()
                         Button("change") { overrideMoodDisplay = true }
                             .font(.caption)
-                            .foregroundStyle(VGTheme.muted)
+                            .foregroundStyle(VGTheme.onDarkMuted)
                             .accessibilityLabel("Change today's mood")
                             .frame(minHeight: 44)
                     }
@@ -488,7 +493,7 @@ struct ProfileView: View {
 
     private var shareAndSettings: some View {
         VStack(spacing: 12) {
-            if let url = viewModel.shareURL {
+            if FeatureFlags.socialEnabled, let url = viewModel.shareURL {
                 ShareLink(item: url, subject: Text("Vitamin G Profile"),
                           message: Text("Check out my goals on Vitamin G!")) {
                     Label("Share Profile", systemImage: "square.and.arrow.up")

@@ -41,12 +41,20 @@ final class AIViewModel {
 
     private let service: AIProxyServiceProtocol
 
+    /// True only when the user has agreed to send goal titles to the AI service (AIConsent).
+    /// Checked before every fetch — without consent nothing leaves the device.
+    private let hasConsent: () -> Bool
+
     // MARK: - Initializer
 
-    /// Default: injects AIProxyService.shared (production singleton).
-    /// Tests inject a mock conforming to AIProxyServiceProtocol.
-    init(service: AIProxyServiceProtocol = AIProxyService.shared) {
+    /// Default: injects AIProxyService.shared (production singleton) and the stored AI consent.
+    /// Tests inject a mock conforming to AIProxyServiceProtocol and a fixed consent closure.
+    init(
+        service: AIProxyServiceProtocol = AIProxyService.shared,
+        hasConsent: @escaping () -> Bool = { AIConsent.isGranted }
+    ) {
         self.service = service
+        self.hasConsent = hasConsent
     }
 
     // MARK: - Computed Properties
@@ -64,6 +72,11 @@ final class AIViewModel {
     ///
     /// Guard against concurrent reentry (Pitfall 3).
     func refreshMotivationIfNeeded(goals: [Goal], events: [CompletionEvent]) async {
+        // No consent (undecided or declined): show quote-bank copy and send nothing.
+        guard hasConsent() else {
+            motivationResult = .fallback(VGQuoteBank.todaysQuote().text)
+            return
+        }
         guard !isLoadingMotivation else { return }
         isLoadingMotivation = true
         let data = WidgetDataProvider.build(goals: goals, events: events)
@@ -81,6 +94,14 @@ final class AIViewModel {
     ///
     /// Resets addedSuggestionIndices on completion (new day's suggestions slate is fresh).
     func refreshSuggestionsIfNeeded(goals: [Goal], events: [CompletionEvent]) async {
+        // No consent (undecided or declined): show the static starter goals and send nothing.
+        guard hasConsent() else {
+            if suggestions != AIProxyService.staticSuggestions {
+                suggestions = AIProxyService.staticSuggestions
+                addedSuggestionIndices = []
+            }
+            return
+        }
         guard !isLoadingSuggestions else { return }
         isLoadingSuggestions = true
         let data = WidgetDataProvider.build(goals: goals, events: events)

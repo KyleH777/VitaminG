@@ -5,6 +5,11 @@ struct GoalSuggestionsCard: View {
     @Bindable var aiViewModel: AIViewModel
     @Environment(\.modelContext) private var modelContext
     @State private var goalVM = GoalViewModel()
+    @AppStorage(AIConsent.storageKey) private var aiConsentRaw: String = AIConsent.Status.undecided.rawValue
+    @State private var showConsentSheet = false
+
+    /// True once the user has allowed AI personalization (see AIConsent).
+    private var isPersonalized: Bool { aiConsentRaw == AIConsent.Status.granted.rawValue }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
@@ -16,11 +21,11 @@ struct GoalSuggestionsCard: View {
                     .frame(width: 48, height: 48)
                     .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 4) {
-                    Text("Goals suggested for you")
+                    Text(isPersonalized ? "Goals suggested for you" : "Goals to get you started")
                         .font(VGTheme.serif(20))
                         .foregroundStyle(VGTheme.textPrimary)
                         .accessibilityAddTraits(.isHeader)
-                    Text("Based on your goals and interests")
+                    Text(isPersonalized ? "Based on your goals and interests" : "Popular starting points")
                         .font(.callout)
                         .foregroundStyle(VGTheme.textMuted)
                 }
@@ -73,6 +78,20 @@ struct GoalSuggestionsCard: View {
                     }
                 }
             }
+
+            // Opt-in: nothing is sent to the AI service until the user allows it.
+            if !isPersonalized {
+                Button {
+                    showConsentSheet = true
+                } label: {
+                    Label("Personalize with AI", systemImage: "sparkles")
+                        .font(.callout.weight(.semibold))
+                        .foregroundStyle(VGTheme.accentTerra)
+                        .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                }
+                .buttonStyle(.plain)
+                .accessibilityHint("Explains what is shared before anything is sent")
+            }
         }
         .padding(16)
         .background(
@@ -90,6 +109,9 @@ struct GoalSuggestionsCard: View {
         .padding(.horizontal, 16)
         .accessibilityElement(children: .contain)
         .accessibilityLabel("Goals suggested for you, \(aiViewModel.suggestions.count) suggestions")
+        .sheet(isPresented: $showConsentSheet) {
+            AIConsentSheet()
+        }
     }
 
     private func addSuggestion(title: String, at index: Int) {

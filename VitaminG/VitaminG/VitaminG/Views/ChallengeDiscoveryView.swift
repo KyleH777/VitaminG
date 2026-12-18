@@ -222,7 +222,7 @@ private struct TrendingChallengesRow: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text("Trending")
+            Text("Featured")
                 .font(.caption.weight(.semibold))
                 .kerning(0.4)
                 .foregroundStyle(VGTheme.textMuted)
@@ -350,7 +350,7 @@ private struct VitaminShelfGrid: View {
                                         category: .habit,
                                         frequency: .daily,
                                         reminderTime: nil,
-                                        isPrivate: false,
+                                        isPrivate: true,
                                         startDate: nil
                                     )
                                     if let newGoal = try? goalVM.addGoal(input: input, context: modelContext) {
@@ -464,7 +464,7 @@ private struct VitaminDispenserView: View {
                                 category: .habit,
                                 frequency: .daily,
                                 reminderTime: nil,
-                                isPrivate: false,
+                                isPrivate: true,
                                 startDate: nil
                             )
                             if let newGoal = try? goalVM.addGoal(input: input, context: modelContext) {

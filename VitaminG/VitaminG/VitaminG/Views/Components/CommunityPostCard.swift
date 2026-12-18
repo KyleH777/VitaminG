@@ -8,6 +8,8 @@ struct CommunityPostCard: View {
     let onReact: (ReactionType) -> Void
     let onReport: () -> Void
     var onComment: (() -> Void)? = nil
+    /// Blocks the post's author. Offered only when the post has an author other than the user.
+    var onBlock: (() -> Void)? = nil
 
     @State private var showReportDialog = false
 
@@ -54,7 +56,7 @@ struct CommunityPostCard: View {
                         .frame(minWidth: 44, minHeight: 44, alignment: .trailing)
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel("Report this post")
+                .accessibilityLabel("Report or block")
             }
 
             // 2. Post body
@@ -127,9 +129,12 @@ struct CommunityPostCard: View {
             titleVisibility: .visible
         ) {
             Button("Report", role: .destructive, action: onReport)
+            if let onBlock, FeedModeration.authorID(of: post) != nil {
+                Button("Block This Author", role: .destructive, action: onBlock)
+            }
             Button("Cancel", role: .cancel) {}
         } message: {
-            Text("This will send a report. The post will be hidden from your feed after 3 reports from different users.")
+            Text("Reporting hides this post for you right away and flags it for review. Blocking hides everything this author posts.")
         }
     }
 }

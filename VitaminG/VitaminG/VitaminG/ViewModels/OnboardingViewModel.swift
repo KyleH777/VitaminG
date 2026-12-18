@@ -164,7 +164,7 @@ final class OnboardingViewModel {
         let appleUserID = defaults.string(forKey: "vg_appleUserID") ?? ""
         let existingRecordID = defaults.string(forKey: "vg_cloudKitPublicRecordID")
 
-        if !storedUsername.isEmpty && !appleUserID.isEmpty {
+        if FeatureFlags.socialEnabled && !storedUsername.isEmpty && !appleUserID.isEmpty {
             // publishProfile with the claimed username — non-nil so it's written to the record
             _ = try? await ProfileSharingService.publishProfile(
                 displayName: defaults.string(forKey: "vg_onboardingName"),

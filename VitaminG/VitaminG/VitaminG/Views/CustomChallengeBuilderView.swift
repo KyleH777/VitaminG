@@ -182,10 +182,12 @@ struct CustomChallengeBuilderView: View {
             .fontDesign(.rounded)
 
             // Privacy toggle — "Just Me" / "Community" per UI-SPEC (NOT "Private/Public")
-            Toggle(isOn: $isCommunity) {
-                Text(isCommunity ? "Community" : "Just Me")
-                    .font(.body)
-                    .fontDesign(.rounded)
+            if FeatureFlags.socialEnabled {
+                Toggle(isOn: $isCommunity) {
+                    Text(isCommunity ? "Community" : "Just Me")
+                        .font(.body)
+                        .fontDesign(.rounded)
+                }
             }
 
             // Accent color swatches — 5 × 32pt circles with 2pt VGTheme.clay ring on selected

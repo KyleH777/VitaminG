@@ -46,23 +46,47 @@ struct PublicProfileView: View {
             viewModel.fetchProfile(recordID: recordID)
         }
         .accessibilityHint("Read-only view of a shared profile.")
-        .alert("Block this user?", isPresented: $showBlockConfirm) {
+        .alert("Report or block this user?", isPresented: $showBlockConfirm) {
+            Button("Report") {
+                reportUser(displayName: loadedUsername)
+            }
             Button("Block", role: .destructive) {
                 BlockListService.blockUser(appleUserID: recordID)
+                // Also block their CloudKit author ID so their posts disappear from the feeds
+                // (posts are matched by creator ID — see FeedModeration).
+                if let authorID = loadedAuthorID {
+                    BlockListService.blockUser(appleUserID: authorID)
+                }
             }
             Button("Cancel", role: .cancel) {}
         } message: {
-            Text("They won't appear in your community feed.")
+            Text("Report emails the details to our team for review. Block hides their posts from your community feed.")
         }
         .sheet(isPresented: $showMailCompose) {
             MailComposeView(
                 subject: reportMailSubject,
                 body: reportMailBody,
-                toRecipients: ["support@vitamingapp.com"]
+                toRecipients: [AppLinks.supportEmail]
             ) {
                 showMailCompose = false
             }
         }
+    }
+
+    /// Username (or display name) of the loaded profile, for the report email.
+    private var loadedUsername: String? {
+        if case .loaded(let profile) = viewModel.state {
+            return profile.username ?? profile.displayName
+        }
+        return nil
+    }
+
+    /// CloudKit creator ID of the loaded profile, when it belongs to someone else.
+    private var loadedAuthorID: String? {
+        if case .loaded(let profile) = viewModel.state {
+            return profile.creatorRecordName
+        }
+        return nil
     }
 
     // MARK: - Content Switch
@@ -313,7 +337,7 @@ struct PublicProfileView: View {
         } else {
             let encodedSubject = subject.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) ?? ""
             let encodedBody = body.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) ?? ""
-            if let url = URL(string: "mailto:support@vitamingapp.com?subject=\(encodedSubject)&body=\(encodedBody)") {
+            if let url = URL(string: "mailto:\(AppLinks.supportEmail)?subject=\(encodedSubject)&body=\(encodedBody)") {
                 UIApplication.shared.open(url)
             }
         }

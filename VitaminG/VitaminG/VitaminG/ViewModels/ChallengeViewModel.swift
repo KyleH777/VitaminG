@@ -152,7 +152,32 @@ final class ChallengeViewModel {
             challenge.targetEndDate = Calendar.current.date(byAdding: .day, value: days, to: Date())
         }
         context.insert(challenge)
+        try? context.save()
         return challenge
+    }
+
+    /// Joins the season's headline challenge (the one shown at the end of onboarding).
+    /// Seeds the featured templates first, since a new user hasn't opened Explore yet.
+    /// Returns the existing challenge if it is already active, so repeating onboarding adds no duplicate.
+    @discardableResult
+    func joinHeroChallenge(
+        for season: Season = .current(),
+        context: ModelContext
+    ) -> UserChallenge? {
+        seedFeaturedTemplates(context: context)
+
+        guard let title = season.featuredTemplateTitles.first else { return nil }
+        let joined = (try? context.fetch(FetchDescriptor<UserChallenge>())) ?? []
+        if let active = joined.first(where: { $0.statusRaw == "active" && $0.template?.title == title }) {
+            return active
+        }
+
+        let featured = (try? context.fetch(FetchDescriptor<ChallengeTemplate>(
+            predicate: #Predicate<ChallengeTemplate> { $0.challengeType == "featured" }
+        ))) ?? []
+        guard let template = featured.first(where: { $0.title == title }) else { return nil }
+
+        return joinChallenge(template: template, context: context)
     }
 
     // MARK: - Abandon Challenge
@@ -161,6 +186,7 @@ final class ChallengeViewModel {
     /// statusRaw = "abandoned" is the only mutation performed.
     func abandonChallenge(_ challenge: UserChallenge, context: ModelContext) {
         challenge.statusRaw = "abandoned"
+        try? context.save()
     }
 
     // MARK: - Record Check-in (CHAL-03, CHAL-05, CHAL-07, CHAL-10)
@@ -240,6 +266,9 @@ final class ChallengeViewModel {
                 }
             }
         }
+
+        // 7. Save now rather than waiting for autosave, so a check-in survives the app being killed.
+        try? context.save()
     }
 
     // MARK: - Milestone History Persistence Helpers (T-13-06: try? only; never crash)

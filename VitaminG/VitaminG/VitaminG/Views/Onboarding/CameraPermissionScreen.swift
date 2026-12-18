@@ -46,7 +46,7 @@ struct CameraPermissionScreen: View {
                                 .foregroundStyle(VGTheme.sand)
                             Text("Camera")
                                 .font(.caption2)
-                                .foregroundStyle(VGTheme.muted)
+                                .foregroundStyle(VGTheme.onDarkMuted)
                         }
                         Spacer()
                     }
@@ -61,7 +61,7 @@ struct CameraPermissionScreen: View {
                         .overlay(
                             Image(systemName: "camera.fill")
                                 .font(.title2)
-                                .foregroundStyle(VGTheme.muted)
+                                .foregroundStyle(VGTheme.onDarkMuted)
                         )
                 }
                 .padding(18)
@@ -78,15 +78,15 @@ struct CameraPermissionScreen: View {
 
                 // Headline block (mirrors NotificationOnboardingScreen exactly)
                 VStack(alignment: .leading, spacing: 14) {
-                    Text("Share your\n\(Text("journey.").font(Font.custom("Georgia-Italic", size: 42)).foregroundStyle(VGTheme.terraSoft))")
+                    Text("See your\n\(Text("progress.").font(Font.custom("Georgia-Italic", size: 42)).foregroundStyle(VGTheme.terraSoft))")
                         .font(Font.custom("Georgia", size: 42))
                         .foregroundStyle(VGTheme.sand)
-                        .accessibilityLabel("Share your journey.")
+                        .accessibilityLabel("See your progress.")
                         .accessibilityAddTraits(.isHeader)
 
-                    Text("Your profile picture and goal photos help your community connect with your progress.")
+                    Text("Use your camera for your profile picture and progress photos. They stay private to you.")
                         .font(.callout.weight(.light))
-                        .foregroundStyle(VGTheme.muted)
+                        .foregroundStyle(VGTheme.onDarkMuted)
                         .lineSpacing(4)
                         .fixedSize(horizontal: false, vertical: true)
                 }
@@ -111,7 +111,7 @@ struct CameraPermissionScreen: View {
                 Button(action: skip) {
                     Text("Skip for now")
                         .font(.callout)
-                        .foregroundStyle(VGTheme.sand.opacity(0.55))
+                        .foregroundStyle(VGTheme.onDarkMuted)
                         .frame(maxWidth: .infinity, minHeight: 44)
                 }
             }

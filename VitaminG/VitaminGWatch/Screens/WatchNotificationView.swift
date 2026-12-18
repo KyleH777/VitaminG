@@ -52,7 +52,7 @@ struct WatchNotificationView: View {
                     .lineLimit(1)
                     .minimumScaleFactor(0.8)
 
-                    Text("Day 12 of your streak. The group is at 72% — you're growing right with them.")
+                    Text("Day 12 of your streak. You're 72% of the way there — keep growing.")
                         .font(.system(size: 11.5))
                         .foregroundColor(.white.opacity(0.70))
                         .lineSpacing(2)

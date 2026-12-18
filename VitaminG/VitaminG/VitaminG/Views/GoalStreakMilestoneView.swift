@@ -27,8 +27,8 @@ struct GoalStreakMilestoneView: View {
     let goalTitle: String
     /// The current per-goal streak length at time of presentation.
     let streakCount: Int
-    /// Called when the user taps "Share to Community". Plan 04 wires real implementation.
-    let onShareToCommunity: () -> Void
+    /// Called when the user taps "Share to Community". nil hides the button (social features off).
+    let onShareToCommunity: (() -> Void)?
     /// Called when the user taps "Continue".
     let onDismiss: () -> Void
 
@@ -87,18 +87,20 @@ struct GoalStreakMilestoneView: View {
                 Spacer()
 
                 // Share to Community button — closure provided by caller (Plan 04 wires it)
-                Button {
-                    onShareToCommunity()
-                } label: {
-                    Text("Share to Community")
-                        .font(.body.weight(.semibold))
-                        .frame(maxWidth: .infinity, minHeight: 44)
+                if let onShareToCommunity {
+                    Button {
+                        onShareToCommunity()
+                    } label: {
+                        Text("Share to Community")
+                            .font(.body.weight(.semibold))
+                            .frame(maxWidth: .infinity, minHeight: 44)
+                    }
+                    .background(VGTheme.accentGold)
+                    .foregroundStyle(.white)
+                    .clipShape(RoundedRectangle(cornerRadius: 12))
+                    .padding(.horizontal, 24)
+                    .accessibilityLabel("Share to Community")
                 }
-                .background(VGTheme.accentGold)
-                .foregroundStyle(.white)
-                .clipShape(RoundedRectangle(cornerRadius: 12))
-                .padding(.horizontal, 24)
-                .accessibilityLabel("Share to Community")
 
                 // Continue (dismiss) button
                 Button {

@@ -232,7 +232,7 @@ final class GoalViewModel {
         // Fire-and-forget GoalGlimpse upsert (D-01 / COMM-01).
         // Progress percent = completionEvents count / durationDays (clamped 0–100).
         // If durationDays is nil or zero, progressPercent defaults to 0.
-        if !username.isEmpty {
+        if FeatureFlags.socialEnabled && !username.isEmpty {
             // After event.goal = goal, completionEvents already includes the new event on @MainActor.
             // Remove the +1 — SwiftData relationship graph is synchronously updated.
             let completionCount = goal.completionEvents?.count ?? 0
@@ -253,6 +253,7 @@ final class GoalViewModel {
         // Phase 22 (D-08, D-12): fire-and-forget profile republish and public goal sync
         // after each check-in so viewers see refreshed streak and goal progress.
         // Both Tasks are independent and do NOT await each other (Pitfall 7).
+        guard FeatureFlags.socialEnabled else { return }
 
         // Task A: republish profile with refreshed streakLength (D-08).
         Task {
@@ -316,7 +317,7 @@ final class GoalViewModel {
         goal.category     = input.category.rawValue
         goal.frequency    = input.frequency.rawValue
         goal.reminderTime = input.reminderTime
-        goal.isPublic     = !input.isPrivate
+        goal.isPublic     = FeatureFlags.socialEnabled && !input.isPrivate
         goal.startDate    = input.startDate
         goal.durationDays = input.durationDays
 
@@ -338,7 +339,7 @@ final class GoalViewModel {
         goal.tier      = input.tier
         goal.category  = input.category.rawValue
         goal.frequency = input.frequency.rawValue
-        goal.isPublic  = !input.isPrivate
+        goal.isPublic  = FeatureFlags.socialEnabled && !input.isPrivate
         goal.startDate = input.startDate
 
         NotificationScheduler.shared.cancelPerGoalNotification(for: goal.id)
@@ -352,6 +353,10 @@ final class GoalViewModel {
     }
 
     func delete(goal: Goal, context: ModelContext) {
+        // The goal holds the only reference to its public copy, so remove that copy too.
+        if let recordName = goal.cloudKitPublicGoalRecordID {
+            Task { try? await PublicGoalService.deletePublicGoal(recordName: recordName) }
+        }
         context.delete(goal)
         rescheduleNotification(context: context)
         reloadWidgetTimelines()

@@ -40,7 +40,7 @@ struct NameScreen: View {
                 .padding(.bottom, 20)
 
                 // Step bar
-                StepBarView(current: 1, total: 7)
+                StepBarView(current: OnboardingStep.name.progress, total: OnboardingStep.progressTotal)
                     .padding(.bottom, 28)
 
                 // Headline
@@ -51,7 +51,7 @@ struct NameScreen: View {
                         .lineSpacing(4)
                         .accessibilityAddTraits(.isHeader)
 
-                    Text("Your name shows on your profile and community posts.")
+                    Text("This is how we'll greet you each day.")
                         .font(.callout.weight(.light))
                         .foregroundStyle(VGTheme.muted)
                         .lineSpacing(4)
@@ -76,7 +76,7 @@ struct NameScreen: View {
                             .textInputAutocapitalization(.words)
                             .onSubmit { advanceIfValid() }
                             .accessibilityLabel("Display name")
-                            .accessibilityHint("Your name as it appears on your profile and community posts")
+                            .accessibilityHint("The name Vitamin G greets you with")
 
                         if name.isEmpty {
                             Capsule()
@@ -130,7 +130,7 @@ struct NameScreen: View {
         let trimmed = name.trimmingCharacters(in: .whitespaces)
         guard !trimmed.isEmpty else { return }
         storedName = String(trimmed.prefix(50))
-        path.append(.username)
+        path.append(FeatureFlags.socialEnabled ? .username : .profilePicture)
     }
 }
 

@@ -35,6 +35,13 @@ enum VGTheme {
     static let muted      = Color(red: 0.447, green: 0.384, blue: 0.310)  // #72624F — 4.9:1 on sandLight, passes WCAG AA
     static let warmWhite  = Color(red: 0.992, green: 0.980, blue: 0.965)  // #FDFAF6
 
+    // MARK: - Text on dark panels (same in light and dark mode)
+    // For text on clay/clayMid/heroBackground, which stay dark in both modes. `muted`, `textMuted`
+    // and `terra` are tuned for cream and drop to about 2:1 there. These are at least 5:1 on clayMid.
+    static let onDarkMuted  = Color(red: 0.863, green: 0.812, blue: 0.737)  // #DCCFBC
+    static let onDarkAccent = Color(red: 0.957, green: 0.690, blue: 0.573)  // #F4B092
+    static let onDarkSage   = Color(red: 0.663, green: 0.804, blue: 0.675)  // #A9CDAC
+
     // MARK: - Dark mode raw values (luminous accent variants)
     // Used where a glow/pop is needed on dark backgrounds.
     static let terraGlow  = Color(red: 1.000, green: 0.541, blue: 0.361)  // #FF8A5C

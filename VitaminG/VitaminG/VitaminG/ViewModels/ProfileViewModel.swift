@@ -112,7 +112,7 @@ final class ProfileViewModel {
         let sanitized = sanitize(draftDisplayName)
 
         guard !sanitized.isEmpty else {
-            validationErrorMessage = "Name cannot be empty. Add your name so others can recognize you."
+            validationErrorMessage = "Name cannot be empty."
             showingValidationAlert = true
             return false
         }
@@ -178,6 +178,54 @@ final class ProfileViewModel {
                 try? context.save()
             }
         }
+    }
+
+    // MARK: - Remove Public Data
+
+    /// True when this account published a profile, username or goal in an earlier build.
+    /// Drives the "Remove My Public Data" row in Settings while social features are off.
+    private(set) var hasPublicData = false
+    private(set) var isRemovingPublicData = false
+    var showingPublicDataError = false
+
+    private static let onboardingUsernameKey = "vg_onboardingUsername"
+    private static let publicRecordIDKey = "vg_cloudKitPublicRecordID"
+
+    func refreshPublicDataStatus(context: ModelContext) {
+        let goals = (try? context.fetch(FetchDescriptor<Goal>())) ?? []
+        let claimedUsername = UserDefaults.standard.string(forKey: Self.onboardingUsernameKey) ?? ""
+        hasPublicData = !claimedUsername.isEmpty
+            || profile?.isPublic == true
+            || profile?.cloudKitPublicRecordID != nil
+            || goals.contains { $0.cloudKitPublicGoalRecordID != nil }
+    }
+
+    /// Deletes this account's public profile, username and goals from CloudKit, then marks
+    /// everything private locally. On failure nothing local changes, so it can be retried.
+    func removePublicData(context: ModelContext) async {
+        guard !isRemovingPublicData else { return }
+        isRemovingPublicData = true
+        defer { isRemovingPublicData = false }
+
+        do {
+            try await AccountDeletionService.deletePublicRecords(
+                recordNames: AccountDeletionService.publicRecordNames(context: context)
+            )
+        } catch {
+            showingPublicDataError = true
+            return
+        }
+
+        profile?.isPublic = false
+        profile?.cloudKitPublicRecordID = nil
+        for goal in (try? context.fetch(FetchDescriptor<Goal>())) ?? [] {
+            goal.isPublic = false
+            goal.cloudKitPublicGoalRecordID = nil
+        }
+        try? context.save()
+        UserDefaults.standard.removeObject(forKey: Self.onboardingUsernameKey)
+        UserDefaults.standard.removeObject(forKey: Self.publicRecordIDKey)
+        refreshPublicDataStatus(context: context)
     }
 
     // MARK: - CloudKit Sync

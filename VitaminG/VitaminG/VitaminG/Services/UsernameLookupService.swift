@@ -24,6 +24,7 @@ enum UsernameLookupService {
     /// - Returns: true if taken; false if available.
     /// - Throws: CKError on CloudKit failure (network, quota, etc.)
     static func isUsernameTaken(_ username: String) async throws -> Bool {
+        try FeatureFlags.requireSocial()
         let container = CKContainer(identifier: containerID)
         let db = container.publicCloudDatabase
         let predicate = NSPredicate(format: "username == %@", username.lowercased())
@@ -51,6 +52,7 @@ enum UsernameLookupService {
     /// - Returns: The CKRecord.ID of the saved record.
     /// - Throws: CKError on CloudKit failure.
     static func writeUsername(_ username: String, appleUserID: String) async throws -> CKRecord.ID {
+        try FeatureFlags.requireSocial()
         let container = CKContainer(identifier: containerID)
         let db = container.publicCloudDatabase
         let recordID = CKRecord.ID(recordName: appleUserID)
@@ -82,6 +84,7 @@ enum UsernameLookupService {
     /// - Returns: Number of matching records (0, 1, or 2).
     /// - Throws: CKError on CloudKit failure.
     static func countRecordsWithUsername(_ username: String) async throws -> Int {
+        try FeatureFlags.requireSocial()
         let container = CKContainer(identifier: containerID)
         let db = container.publicCloudDatabase
         let predicate = NSPredicate(format: "username == %@", username.lowercased())

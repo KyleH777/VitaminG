@@ -45,11 +45,14 @@ final class CommunityFeedViewModel {
         isLoading = true
         defer { isLoading = false }
         do {
+            let fetched: [CKRecord]
             if let override = fetchOverride {
-                posts = try await override(category, limit)
+                fetched = try await override(category, limit)
             } else {
-                posts = try await CommunityService.fetchPosts(category: category, limit: limit)
+                fetched = try await CommunityService.fetchPosts(category: category, limit: limit)
             }
+            // Drop posts this user reported and posts by authors they blocked.
+            posts = FeedModeration.visible(fetched)
         } catch {
             if posts.isEmpty {
                 posts = []   // first-load failure: stay in empty state
@@ -119,6 +122,9 @@ final class CommunityFeedViewModel {
     // MARK: - Report post (CHAL-15)
     /// Returns the new report count, or -1 on failure.
     func reportPost(recordID: CKRecord.ID, reporterID: String) async -> Int {
+        // Remember the report locally first so the post stays hidden for this user even if
+        // the network call fails or the server threshold has not been reached.
+        HiddenContentStore.hide(postID: recordID.recordName)
         do {
             if let override = reportOverride {
                 return try await override(recordID, reporterID)
@@ -127,5 +133,14 @@ final class CommunityFeedViewModel {
         } catch {
             return -1
         }
+    }
+
+    // MARK: - Block author
+
+    /// Blocks the author of `post` and removes their posts from the loaded feed.
+    func blockAuthor(of post: CKRecord) {
+        guard let authorID = FeedModeration.authorID(of: post) else { return }
+        BlockListService.blockUser(appleUserID: authorID)
+        posts = FeedModeration.visible(posts)
     }
 }

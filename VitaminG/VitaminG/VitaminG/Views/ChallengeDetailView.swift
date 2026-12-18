@@ -32,11 +32,11 @@ struct ChallengeDetailView: View {
                     accentColor: accentColor
                 )
                 .padding(.top, 12)
-                if let template = userChallenge.template, !template.enabledModules.isEmpty {
+                if let template = userChallenge.template, !template.visibleModules.isEmpty {
                     modulesSection(template: template)
                         .padding(.top, 16)
                 }
-                if userChallenge.template?.isCommunity == true {
+                if FeatureFlags.socialEnabled && userChallenge.template?.isCommunity == true {
                     communitySection
                         .padding(.top, 16)
                 }
@@ -294,7 +294,7 @@ struct ChallengeDetailView: View {
             let order: [ChallengeTemplate.ModuleIdentifier] = [
                 .spendingFreeze, .cravingTools, .transformationPhotos, .nutritionLog, .buddyAccountability
             ]
-            ForEach(order.filter { template.isModuleEnabled($0) }, id: \.self) { module in
+            ForEach(order.filter { template.visibleModules.contains($0) }, id: \.self) { module in
                 moduleEntry(module)
             }
         }

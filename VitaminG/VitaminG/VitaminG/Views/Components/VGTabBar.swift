@@ -5,20 +5,20 @@ struct VGTabBar: View {
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    // AppTab icon mapping — 1:1 with AppTab.allCases order (home/goals/explore/community/profile).
-    // D-07: Community and Explore positions swapped; "Me" renamed to "Profile".
-    private let tabs: [(label: String, icon: String)] = [
-        ("Home",      "house"),
-        ("Goals",     "circle.circle"),
-        ("Explore",   "magnifyingglass"),
-        ("Community", "person.2"),
-        ("Profile",   "person"),
-    ]
+    private func item(for tab: AppTab) -> (label: String, icon: String) {
+        switch tab {
+        case .home:      return ("Home", "house")
+        case .goals:     return ("Goals", "circle.circle")
+        case .explore:   return ("Explore", "magnifyingglass")
+        case .community: return ("Community", "person.2")
+        case .profile:   return ("Profile", "person")
+        }
+    }
 
     var body: some View {
         HStack(spacing: 0) {
-            ForEach(Array(zip(AppTab.allCases, tabs)), id: \.0) { tabCase, tab in
-                tabItem(tab: tabCase, label: tab.label, icon: tab.icon)
+            ForEach(AppTab.visibleTabs, id: \.self) { tab in
+                tabItem(tab: tab, label: item(for: tab).label, icon: item(for: tab).icon)
             }
         }
         .frame(maxWidth: .infinity)
@@ -50,7 +50,8 @@ struct VGTabBar: View {
                     .foregroundStyle(isActive ? VGTheme.accentTerra : .clear)
                     .shadow(color: isActive ? VGTheme.accentTerra : .clear, radius: 5)
 
-                Image(systemName: isActive ? icon + ".fill" : icon)
+                Image(systemName: icon)
+                    .symbolVariant(isActive ? .fill : .none)
                     .font(.system(size: 22))
                     .foregroundStyle(isActive ? VGTheme.accentTerra : VGTheme.textMuted)
                     .shadow(color: isActive && colorScheme == .dark

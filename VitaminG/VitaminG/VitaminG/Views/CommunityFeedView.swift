@@ -79,7 +79,13 @@ struct CommunityFeedView: View {
                                 accentColor: accentColor,
                                 onReact: { type in handleReact(post: post, type: type) },
                                 onReport: { Task { await handleReport(post: post) } },
-                                onComment: { commentPostID = post.recordID.recordName }
+                                // Comments are off for 1.0: they were stored only on the
+                                // writer's device, so no one else could ever see them.
+                                onBlock: {
+                                    withAnimation(.easeOut(duration: 0.25)) {
+                                        viewModel.blockAuthor(of: post)
+                                    }
+                                }
                             )
                         }
                     }
@@ -198,11 +204,8 @@ struct CommunityFeedView: View {
     // MARK: - Report handler (silent removal at threshold)
     private func handleReport(post: CKRecord) async {
         let count = await viewModel.reportPost(recordID: post.recordID, reporterID: reporterID)
-        guard count >= 0 else {
-            // Network failure — do not hide the post; count == -1 signals service error
-            return
-        }
-        // Hide locally — UI-SPEC: silent removal, no success alert
+        // Hide locally right away, even if the network call failed (count == -1): the report
+        // is remembered in HiddenContentStore, so the post stays hidden for this user.
         withAnimation(.easeOut(duration: 0.25)) {
             viewModel.posts.removeAll { $0.recordID == post.recordID }
         }

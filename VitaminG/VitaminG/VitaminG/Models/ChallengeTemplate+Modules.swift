@@ -58,6 +58,11 @@ extension ChallengeTemplate {
         return decoded.compactMap { ModuleIdentifier(rawValue: $0) }
     }
 
+    /// Enabled modules the user can currently open. The buddy module is hidden with social features.
+    var visibleModules: [ModuleIdentifier] {
+        enabledModules.filter { $0 != .buddyAccountability || FeatureFlags.socialEnabled }
+    }
+
     /// Returns `true` if the given module identifier is in `enabledModulesJSON`.
     func isModuleEnabled(_ module: ModuleIdentifier) -> Bool {
         enabledModules.contains(module)

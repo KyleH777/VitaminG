@@ -17,6 +17,9 @@ struct ContentView: View {
                         case .stats: StatsView()
                         case .wins: DailyWinsView()
                         case .analytics: AnalyticsView()
+                        case .goalDetail(let goal): GoalDetailView(goal: goal)
+                        case .challengeDetail(let c): ChallengeDetailView(userChallenge: c)
+                        case .communityFeed(let c): CommunityFeedView(userChallenge: c)
                         default: EmptyView()
                         }
                     }
@@ -26,23 +29,15 @@ struct ContentView: View {
             goalsTab
                 .tag(AppTab.goals)
 
-            NavigationStack {
-                ExploreView(searchText: exploreSearchText)
-                    .navigationDestination(for: GoalCategory.self) { category in
-                        CategoryGoalListView(category: category)
-                    }
-            }
-            .searchable(
-                text: $exploreSearchText,
-                placement: .navigationBarDrawer(displayMode: .always),
-                prompt: "Search goals or people…"
-            )
-            .tag(AppTab.explore)
+            exploreTab
+                .tag(AppTab.explore)
 
-            NavigationStack {
-                CommunityTabView(selectedTab: $selectedTab)
+            if FeatureFlags.socialEnabled {
+                NavigationStack {
+                    CommunityTabView(selectedTab: $selectedTab)
+                }
+                .tag(AppTab.community)
             }
-            .tag(AppTab.community)
 
             NavigationStack {
                 ProfileView()
@@ -68,6 +63,26 @@ struct ContentView: View {
                let challenge = allUserChallenges.first(where: { $0.id == uuid }) {
                 NotifCheckInSheetContent(challenge: challenge)
             }
+        }
+    }
+
+    /// Search only finds other people and their public goals, so it goes away with social features.
+    @ViewBuilder
+    private var exploreTab: some View {
+        let stack = NavigationStack {
+            ExploreView(searchText: exploreSearchText)
+                .navigationDestination(for: GoalCategory.self) { category in
+                    CategoryGoalListView(category: category)
+                }
+        }
+        if FeatureFlags.socialEnabled {
+            stack.searchable(
+                text: $exploreSearchText,
+                placement: .navigationBarDrawer(displayMode: .always),
+                prompt: "Search goals or people…"
+            )
+        } else {
+            stack
         }
     }
 

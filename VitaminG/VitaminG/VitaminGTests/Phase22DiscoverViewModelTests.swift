@@ -69,6 +69,7 @@ final class Phase22DiscoverViewModelTests: XCTestCase {
     func test_joinGoal_insertsLocalGoalAndMarksJoined() async throws {
         let config = ModelConfiguration(isStoredInMemoryOnly: true)
         let container = try ModelContainer(for: SchemaV10.Goal.self, configurations: config)
+        TestStores.keepAlive(container)
         let context = ModelContext(container)
 
         let sut = DiscoverViewModel()
@@ -96,6 +97,7 @@ final class Phase22DiscoverViewModelTests: XCTestCase {
     func test_joinGoal_isIdempotentOnRepeatTap() async throws {
         let config = ModelConfiguration(isStoredInMemoryOnly: true)
         let container = try ModelContainer(for: SchemaV10.Goal.self, configurations: config)
+        TestStores.keepAlive(container)
         let context = ModelContext(container)
 
         let sut = DiscoverViewModel()

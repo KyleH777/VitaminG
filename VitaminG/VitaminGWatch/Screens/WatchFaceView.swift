@@ -59,7 +59,7 @@ struct WatchFaceView: View {
                         label: "Today",
                         accent: VGWatch.sageBright
                     )
-                    ComplicationCard(emoji: "☀️", value: "72%", label: "Group", accent: VGWatch.gold)
+                    ComplicationCard(emoji: "☀️", value: "72%", label: "Goal", accent: VGWatch.gold)
                     ComplicationCard(emoji: "🌿", value: "6pm", label: "Walk", accent: VGWatch.plum)
                 }
                 .padding(.horizontal, 12)

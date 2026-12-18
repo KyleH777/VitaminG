@@ -9,8 +9,8 @@ struct FAQView: View {
         ("Does my data sync across devices?", "Yes — your goals sync automatically via iCloud when you're signed in on multiple devices."),
         ("How do notifications work?", "Vitamin G sends you a daily morning notification with your active goal titles. You can change the time in Settings."),
         ("How do challenges work?", "Browse challenges in the Explore tab, join one, and check in daily. Your streak and progress are tracked automatically."),
-        ("Is my data private?", "Your personal goals are stored privately in iCloud. Community posts are public within a challenge category."),
-        ("How do I contact support?", "Email us at hello@vitamingapp.com — we read every message and usually reply within 24 hours.")
+        ("Is my data private?", "Yes. Your goals are stored on your device and in your private iCloud account, and other people can't see them. If you turn on Personalize with AI in Settings, your top goal titles are sent to our AI service to write your daily dose."),
+        ("How do I contact support?", "Email us at VitaminG.info@gmail.com — we read every message and usually reply within 24 hours.")
     ]
 
     @State private var expanded: Set<Int> = []

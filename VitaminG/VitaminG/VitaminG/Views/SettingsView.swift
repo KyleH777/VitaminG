@@ -58,12 +58,16 @@ struct SettingsView: View {
 
     /// ProfileViewModel for Privacy toggle — loads/creates profile in .onAppear (Pitfall 7).
     @State private var profileVM = ProfileViewModel()
+    @State private var showingRemovePublicData = false
 
     // MARK: - App Storage and Environment
 
     /// SET-04: appearance preference bound to segmented picker; applied app-wide by VitaminGApp.
     /// Default must match VitaminGApp's declaration (.light until dark theme pass ships).
     @AppStorage("vg_colorScheme") private var colorSchemePref: ColorSchemePreference = .light
+
+    /// AI permission choice (see AIConsent). Off until the user turns it on here or in AIConsentSheet.
+    @AppStorage(AIConsent.storageKey) private var aiConsentRaw: String = AIConsent.Status.undecided.rawValue
 
     /// SwiftUI environment URL opener — avoids importing UIKit for openSettingsURLString.
     @Environment(\.openURL) private var openURL
@@ -179,8 +183,13 @@ struct SettingsView: View {
 
             // SET-03: Privacy section — toggles profile.isPublic via ProfileViewModel.
             // If profile is nil (still loading), renders a disabled placeholder row.
+            // While social features are off, only offers removal of previously published data.
             Section("Privacy") {
-                if let profile = profileVM.profile {
+                if !FeatureFlags.socialEnabled {
+                    if profileVM.hasPublicData {
+                        removePublicDataButton
+                    }
+                } else if let profile = profileVM.profile {
                     Toggle("Public Profile", isOn: Binding(
                         get: { profile.isPublic },
                         set: { _ in
@@ -195,6 +204,19 @@ struct SettingsView: View {
                 let bioService = BiometricLockService.shared
                 @Bindable var bindableBioService = bioService
                 Toggle("Require Face ID / Touch ID", isOn: $bindableBioService.isEnabled)
+
+                Toggle("Personalize with AI", isOn: Binding(
+                    get: { aiConsentRaw == AIConsent.Status.granted.rawValue },
+                    set: { isOn in
+                        aiConsentRaw = (isOn ? AIConsent.Status.granted : AIConsent.Status.declined).rawValue
+                    }
+                ))
+            }
+
+            Section {
+                Text(AIConsent.disclosure)
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
             }
 
             // SET-05: Support section — contact mailto (T-19-04-01: guarded if let)
@@ -213,6 +235,18 @@ struct SettingsView: View {
                 }
             }
 
+            // Legal: privacy policy and terms must be reachable in-app (App Review 5.1.1(i)).
+            Section("Legal") {
+                if let url = URL(string: AppLinks.privacyPolicyURLString) {
+                    Link("Privacy Policy", destination: url)
+                        .foregroundStyle(VGTheme.accentTerra)
+                }
+                if let url = URL(string: AppLinks.termsURLString) {
+                    Link("Terms & Conditions", destination: url)
+                        .foregroundStyle(VGTheme.accentTerra)
+                }
+            }
+
             DeleteAccountSection()
         }
         .navigationTitle("Settings")
@@ -225,6 +259,7 @@ struct SettingsView: View {
             )
             // Load or create the user profile for the Privacy toggle (Pitfall 7)
             profileVM.loadOrCreateProfile(context: modelContext)
+            profileVM.refreshPublicDataStatus(context: modelContext)
             // NOTIF-03: compute modal check-in hour and show suggestion banner if warranted.
             // Requires >= 14 history entries (D-10) to ensure the modal is statistically meaningful.
             if NotificationPreferences.checkInHourHistory().count >= 14,
@@ -242,6 +277,39 @@ struct SettingsView: View {
         .task {
             await refreshAuthStatus()
         }
+        .confirmationDialog(
+            "Remove your public data?",
+            isPresented: $showingRemovePublicData,
+            titleVisibility: .visible
+        ) {
+            Button("Remove Public Data", role: .destructive) {
+                Task { await profileVM.removePublicData(context: modelContext) }
+            }
+            Button("Cancel", role: .cancel) {}
+        } message: {
+            Text("Your public profile, username, and shared goals will be deleted from our servers. Your goals and progress stay in the app.")
+        }
+        .alert("Couldn't Remove Public Data", isPresented: $profileVM.showingPublicDataError) {
+            Button("OK", role: .cancel) {}
+        } message: {
+            Text("Check your internet connection and try again.")
+        }
+    }
+
+    // MARK: - Remove Public Data
+
+    private var removePublicDataButton: some View {
+        Button(role: .destructive) {
+            showingRemovePublicData = true
+        } label: {
+            if profileVM.isRemovingPublicData {
+                ProgressView()
+            } else {
+                Text("Remove My Public Data")
+            }
+        }
+        .disabled(profileVM.isRemovingPublicData)
+        .accessibilityHint("Deletes the profile and goals you shared in an earlier version. Asks first.")
     }
 
     // MARK: - Authorization Row

@@ -44,6 +44,7 @@ enum ProfileSharingService {
         goalCount: Int = 0,       // NEW Phase 22 (D-05) — only written when > 0
         motto: String? = nil      // NEW Phase 22 (D-07) — only written when non-nil
     ) async throws -> String {
+        try FeatureFlags.requireSocial()
         let publicDB = CKContainer(identifier: containerID).publicCloudDatabase
 
         let record: CKRecord
@@ -87,6 +88,7 @@ enum ProfileSharingService {
     /// cheersGivenCount is set to 0 here — callers add it via CommunityService.fetchApplauseGivenCount.
     /// Throws CKError on network failure or missing record; callers handle CKError.unknownItem.
     static func fetchProfile(recordID: String) async throws -> PublicProfileData {
+        try FeatureFlags.requireSocial()
         let publicDB = CKContainer(identifier: containerID).publicCloudDatabase
         let ckRecordID = CKRecord.ID(recordName: recordID)
         let record = try await publicDB.record(for: ckRecordID)
@@ -96,6 +98,7 @@ enum ProfileSharingService {
         let motto = record["motto"] as? String
         let streakLength = Int((record["streakLength"] as? Int64) ?? 0)
         let goalCount = Int((record["goalCount"] as? Int64) ?? 0)
+        let creatorName = record.creatorUserRecordID?.recordName
         return PublicProfileData(
             displayName: displayName,
             avatarColorHex: avatarColorHex,
@@ -103,7 +106,8 @@ enum ProfileSharingService {
             motto: motto,
             streakLength: streakLength,
             goalCount: goalCount,
-            cheersGivenCount: 0   // Fetched separately by caller via CommunityService
+            cheersGivenCount: 0,   // Fetched separately by caller via CommunityService
+            creatorRecordName: creatorName == CKCurrentUserDefaultName ? nil : creatorName
         )
     }
 
@@ -130,6 +134,7 @@ enum ProfileSharingService {
         if let override = fetchFollowStateOverride {
             return try await override(followerUsername, followeeUsername)
         }
+        try FeatureFlags.requireSocial()
         let db = CKContainer(identifier: containerID).publicCloudDatabase
         let recordName = "\(followerUsername)_\(followeeUsername)"
         let recordID = CKRecord.ID(recordName: recordName)
@@ -151,6 +156,7 @@ enum ProfileSharingService {
         if let override = writeFollowOverride {
             return try await override(followerUsername, followeeUsername)
         }
+        try FeatureFlags.requireSocial()
         let db = CKContainer(identifier: containerID).publicCloudDatabase
         let recordName = "\(followerUsername)_\(followeeUsername)"
         let recordID = CKRecord.ID(recordName: recordName)

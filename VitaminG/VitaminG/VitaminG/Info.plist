@@ -23,7 +23,7 @@
 	<key>NSCameraUsageDescription</key>
 	<string>Vitamin G uses your camera to take profile photos and goal check-in photos.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
-	<string>Vitamin G accesses your photo library so you can choose a profile photo or attach a photo to a community check-in.</string>
+	<string>Vitamin G accesses your photo library so you can choose a profile photo or add progress photos to a challenge.</string>
 	<key>NSFaceIDUsageDescription</key>
 	<string>Vitamin G uses Face ID to keep your goals private when the app lock is enabled.</string>
 	<key>ITSAppUsesNonExemptEncryption</key>

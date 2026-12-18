@@ -9,6 +9,7 @@ enum ExploreService {
 
     static func fetchTrendingGoals(limit: Int = 5) async -> [TrendingGoalItem] {
         do {
+            guard FeatureFlags.socialEnabled else { return [] }
             let db = CKContainer.default().publicCloudDatabase
             let query = CKQuery(
                 recordType: "TrendingGoal",

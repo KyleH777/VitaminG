@@ -46,7 +46,7 @@ struct AboutUsView: View {
                             .foregroundStyle(VGTheme.muted)
                             .accessibilityAddTraits(.isHeader)
 
-                        Text("Built by a solo founder who got tired of forgetting what actually matters. If you have feedback, we'd love to hear it at hello@vitamingapp.com.")
+                        Text("Built by a solo founder who got tired of forgetting what actually matters. If you have feedback, we'd love to hear it at VitaminG.info@gmail.com.")
                             .font(.body)
                             .fontDesign(.rounded)
                             .foregroundStyle(VGTheme.textPrimary)

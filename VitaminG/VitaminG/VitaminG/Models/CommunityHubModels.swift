@@ -66,6 +66,9 @@ struct PublicProfileData: Equatable, Sendable {
     let streakLength: Int           // CKRecord field: "streakLength" (Int64 in CK, Int locally) (D-05)
     let goalCount: Int              // CKRecord field: "goalCount" (Int64 in CK, Int locally) (D-05)
     let cheersGivenCount: Int       // Fetched separately via CommunityService.fetchApplauseGivenCount
+    /// CloudKit system creator ID of the profile record; nil for the user's own profile.
+    /// Lets a profile block also hide that person's posts (FeedModeration matches on it).
+    var creatorRecordName: String? = nil
 }
 
 // MARK: - PublicGoalItem

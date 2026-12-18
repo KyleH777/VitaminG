@@ -1,7 +1,8 @@
+import SwiftData
 import SwiftUI
 
 // MARK: - CommunityGoalOnboardingScreen
-// Onboarding Screen 5: Community challenge teaser.
+// Final onboarding screen: featured challenge teaser.
 // Shows the current Season's hero challenge card (SeasonalContent.swift) and lets users opt in.
 
 struct CommunityGoalOnboardingScreen: View {
@@ -10,6 +11,8 @@ struct CommunityGoalOnboardingScreen: View {
     let onSkip: () -> Void
 
     private let season = Season.current()
+    @State private var challengeVM = ChallengeViewModel()
+    @Environment(\.modelContext) private var modelContext
 
     var body: some View {
         ZStack(alignment: .bottom) {
@@ -30,7 +33,7 @@ struct CommunityGoalOnboardingScreen: View {
                     }
                     .padding(.bottom, 20)
 
-                    StepBarView(current: 3, total: 4)
+                    StepBarView(current: OnboardingStep.communityGoal.progress, total: OnboardingStep.progressTotal)
                         .padding(.bottom, 28)
 
                     // Headline
@@ -63,9 +66,9 @@ struct CommunityGoalOnboardingScreen: View {
                                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
 
                             VStack(alignment: .leading, spacing: 6) {
-                                Text("\(season.heroEmoji) COMMUNITY CHALLENGE")
+                                Text("\(season.heroEmoji) FEATURED CHALLENGE")
                                     .font(.caption2.weight(.bold))
-                                    .foregroundStyle(VGTheme.warmWhite.opacity(0.7))
+                                    .foregroundStyle(VGTheme.warmWhite)
                                     .kerning(1.5)
 
                                 Text(season.heroTitle)
@@ -75,7 +78,7 @@ struct CommunityGoalOnboardingScreen: View {
 
                                 Text(season.heroSubtitle)
                                     .font(.caption.weight(.light))
-                                    .foregroundStyle(VGTheme.warmWhite.opacity(0.75))
+                                    .foregroundStyle(VGTheme.warmWhite)
                                     .lineSpacing(3)
                             }
                             .padding(20)
@@ -119,7 +122,7 @@ struct CommunityGoalOnboardingScreen: View {
 
             // Buttons
             VStack(spacing: 8) {
-                Button(action: advance) {
+                Button(action: join) {
                     Text("Join the challenge")
                         .font(.body.weight(.semibold))
                         .frame(maxWidth: .infinity)
@@ -145,6 +148,11 @@ struct CommunityGoalOnboardingScreen: View {
             )
         }
         .navigationBarHidden(true)
+    }
+
+    private func join() {
+        challengeVM.joinHeroChallenge(for: season, context: modelContext)
+        advance()
     }
 
     private func advance() {

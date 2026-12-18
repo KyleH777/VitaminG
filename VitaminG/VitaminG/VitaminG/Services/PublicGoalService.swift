@@ -47,6 +47,7 @@ enum PublicGoalService {
             return try await override(goal, creatorUsername)
         }
 
+        try FeatureFlags.requireSocial()
         let db = CKContainer(identifier: containerID).publicCloudDatabase
         let recordName = goal.id.uuidString
         let recordID = CKRecord.ID(recordName: recordName)
@@ -96,6 +97,7 @@ enum PublicGoalService {
             return try await override(keyword)
         }
 
+        try FeatureFlags.requireSocial()
         let db = CKContainer(identifier: containerID).publicCloudDatabase
         let predicate = NSPredicate(format: "title CONTAINS[cd] %@", keyword)
         let query = CKQuery(recordType: recordType, predicate: predicate)
@@ -112,6 +114,7 @@ enum PublicGoalService {
             return try await override(usernamePrefix)
         }
 
+        try FeatureFlags.requireSocial()
         let db = CKContainer(identifier: containerID).publicCloudDatabase
         let predicate = NSPredicate(format: "username BEGINSWITH[cd] %@", usernamePrefix)
         let query = CKQuery(recordType: "PublicProfile", predicate: predicate)
@@ -129,6 +132,7 @@ enum PublicGoalService {
             return try await override(username)
         }
 
+        try FeatureFlags.requireSocial()
         let db = CKContainer(identifier: containerID).publicCloudDatabase
         let predicate = NSPredicate(format: "creatorUsername == %@", username)
         let query = CKQuery(recordType: recordType, predicate: predicate)
@@ -144,6 +148,7 @@ enum PublicGoalService {
     /// Uses fetch + increment + save with one retry on .serverRecordChanged.
     /// Pattern mirrors CommunityService.toggleReaction (lines 73–96).
     static func incrementParticipantCount(recordName: String) async {
+        guard FeatureFlags.socialEnabled else { return }
         let db = CKContainer(identifier: containerID).publicCloudDatabase
         let recordID = CKRecord.ID(recordName: recordName)
         do {
@@ -182,6 +187,7 @@ enum PublicGoalService {
         creatorUsername: String,
         writeOverride: ((Goal, String) async throws -> String)? = nil
     ) async {
+        guard FeatureFlags.socialEnabled else { return }
         guard (try? await CKContainer.default().accountStatus()) == .available else { return }
         for goal in goals {
             guard goal.isPublic == true, goal.cloudKitPublicGoalRecordID == nil else { continue }
@@ -216,6 +222,7 @@ enum PublicGoalService {
         // CKContainer(identifier:) traps if the container isn't in the signed provisioning
         // profile (requires paid Apple Developer Program + CloudKit capability registered).
         // Pre-check account status via the default container — always safe to call.
+        guard FeatureFlags.socialEnabled else { return }
         guard (try? await CKContainer.default().accountStatus()) == .available else { return }
         let db = CKContainer(identifier: containerID).publicCloudDatabase
         for goal in goals {

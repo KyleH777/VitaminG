@@ -60,26 +60,7 @@ enum AccountDeletionService {
     static func deleteAccount(context: ModelContext) async throws {
 
         // Phase 1: Collect remote record names BEFORE touching anything.
-        let appleUserID = UserDefaults.standard.string(forKey: "vg_appleUserID")
-        var recordNames: [String] = []
-
-        let goals = (try? context.fetch(FetchDescriptor<Goal>())) ?? []
-        for goal in goals {
-            if let recordName = goal.cloudKitPublicGoalRecordID, !recordName.isEmpty {
-                recordNames.append(recordName)
-            }
-        }
-        let profiles = (try? context.fetch(FetchDescriptor<UserProfile>())) ?? []
-        for profile in profiles {
-            if let recordName = profile.cloudKitPublicRecordID, !recordName.isEmpty {
-                recordNames.append(recordName)
-            }
-        }
-        // PublicProfile record is keyed by the Apple user ID itself
-        // (UsernameLookupService.writeUsername uses CKRecord.ID(recordName: appleUserID)).
-        if let appleUserID, !appleUserID.isEmpty {
-            recordNames.append(appleUserID)
-        }
+        let recordNames = publicRecordNames(context: context)
 
         // Phases 2–3: Delete remote records first. Failure here aborts with local data intact.
         do {
@@ -121,11 +102,29 @@ enum AccountDeletionService {
         WidgetCenter.shared.reloadAllTimelines()
     }
 
+    // MARK: - Record Names
+
+    /// Every public record this device knows it published: goals, profile and username claim.
+    @MainActor
+    static func publicRecordNames(context: ModelContext) -> [String] {
+        var recordNames: [String] = []
+        let goals = (try? context.fetch(FetchDescriptor<Goal>())) ?? []
+        recordNames += goals.compactMap(\.cloudKitPublicGoalRecordID)
+        let profiles = (try? context.fetch(FetchDescriptor<UserProfile>())) ?? []
+        recordNames += profiles.compactMap(\.cloudKitPublicRecordID)
+        // PublicProfile record is keyed by the Apple user ID itself
+        // (UsernameLookupService.writeUsername uses CKRecord.ID(recordName: appleUserID)).
+        if let appleUserID = UserDefaults.standard.string(forKey: "vg_appleUserID") {
+            recordNames.append(appleUserID)
+        }
+        return recordNames.filter { !$0.isEmpty }
+    }
+
     // MARK: - CloudKit Deletion
 
     /// Deletes all public records. Idempotent: .unknownItem means already gone — success.
     /// Mirrors PublicGoalService.deletePublicGoal's error policy (D-10).
-    private static func deletePublicRecords(recordNames: [String]) async throws {
+    static func deletePublicRecords(recordNames: [String]) async throws {
         if let override = deletePublicRecordsOverride {
             try await override(recordNames)
             return

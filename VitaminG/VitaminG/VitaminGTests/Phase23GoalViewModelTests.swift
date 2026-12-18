@@ -22,6 +22,7 @@ final class Phase23GoalViewModelTests: XCTestCase {
 
     override func setUpWithError() throws {
         container = try ModelContainerFactory.makeContainer(inMemory: true)
+        TestStores.keepAlive(container)
         context = container.mainContext
         sut = GoalViewModel()
         testDefaults = UserDefaults(suiteName: UUID().uuidString)!
@@ -97,8 +98,9 @@ final class Phase23GoalViewModelTests: XCTestCase {
         // Arrange: goal with 6 consecutive check-ins
         let goal = try makeGoal(withStreak: 6)
 
-        // Pre-mark threshold 7 as already shown in isolated test suite (WR-07 fix).
-        StreakMilestoneGate.markShown(goalID: goal.id, threshold: 7, defaults: testDefaults)
+        // Pre-mark threshold 7 in the default suite, which is the one addCheckIn reads.
+        // The goal's ID is random, so this can't affect other tests.
+        StreakMilestoneGate.markShown(goalID: goal.id, threshold: 7)
 
         // Act: check in today — streak would be 7 but gate is already fired
         sut.addCheckIn(for: goal, context: context)

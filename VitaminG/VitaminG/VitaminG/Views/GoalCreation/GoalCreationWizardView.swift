@@ -1,14 +1,21 @@
 import SwiftUI
 import SwiftData
 
+/// What the goal wizard should open with. Presented through `.sheet(item:)` so the choice travels
+/// with the presentation; separate @State values read only inside an `isPresented` sheet can be
+/// stale the first time it opens, which dropped the pre-made goal the user had picked.
+struct GoalWizardRequest: Identifiable {
+    let id = UUID()
+    var startStep: Int = 0
+    var premadeGoal: (title: String, category: GoalCategory)? = nil
+}
+
 struct GoalCreationWizardView: View {
     let isOnboarding: Bool
     let editingGoal: Goal?
-    let startAtStep: Int
-    let premadeGoal: (title: String, category: GoalCategory)?
     let onComplete: (() -> Void)?
 
-    @State private var wizardVM = GoalCreationWizardViewModel()
+    @State private var wizardVM: GoalCreationWizardViewModel
     @State private var goalVM = GoalViewModel()
     @State private var validationError: GoalValidationError?
     @State private var showingValidationAlert = false
@@ -22,22 +29,23 @@ struct GoalCreationWizardView: View {
          onComplete: (() -> Void)? = nil) {
         self.isOnboarding = isOnboarding
         self.editingGoal = editingGoal
-        self.startAtStep = startAtStep
-        self.premadeGoal = premadeGoal
         self.onComplete = onComplete
+
+        // Set up once, before the first frame. Doing this in onAppear could run again after
+        // Step 3 had filled in its default duration, wiping it and disabling the save button.
+        let wizardVM = GoalCreationWizardViewModel()
+        if let goal = editingGoal {
+            wizardVM.configure(from: goal)
+        } else if let premadeGoal {
+            wizardVM.configure(fromPremade: premadeGoal.title, category: premadeGoal.category)
+        } else {
+            wizardVM.currentStep = startAtStep
+        }
+        _wizardVM = State(initialValue: wizardVM)
     }
 
     var body: some View {
         wizardContent
-            .onAppear {
-                if let goal = editingGoal {
-                    wizardVM.configure(from: goal)
-                } else if let pg = premadeGoal {
-                    wizardVM.configure(fromPremade: pg.title, category: pg.category)
-                } else if startAtStep > 0 {
-                    wizardVM.currentStep = startAtStep
-                }
-            }
             .alert("Validation Error", isPresented: $showingValidationAlert, presenting: validationError) { _ in
                 Button("OK", role: .cancel) {}
             } message: { error in

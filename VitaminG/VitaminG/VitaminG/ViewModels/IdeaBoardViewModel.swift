@@ -44,7 +44,7 @@ final class IdeaBoardViewModel {
         let category = GoalCategory(rawValue: idea.category) ?? .other
         let input = GoalInput(title: idea.title, tier: tier, category: category,
                               frequency: frequency, reminderTime: nil,
-                              isPrivate: false, startDate: nil)
+                              isPrivate: true, startDate: nil)
         _ = try? goalVM.addGoal(input: input, context: context)
         idea.copyCount += 1
         try? context.save()

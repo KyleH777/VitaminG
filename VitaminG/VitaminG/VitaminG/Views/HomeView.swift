@@ -11,12 +11,12 @@ struct HomeView: View {
     @AppStorage("vg_onboardingName") private var storedName: String = ""
     @State private var goalVM = GoalViewModel()
     @State private var aiViewModel = AIViewModel()
+    /// Re-runs the dose fetch when the AI permission choice changes (see AIConsent).
+    @AppStorage(AIConsent.storageKey) private var aiConsentRaw: String = AIConsent.Status.undecided.rawValue
 
     // Goal entry sheet state
     @State private var showingGoalEntryChoice = false
-    @State private var showingWizard = false
-    @State private var wizardStartStep: Int = 0
-    @State private var pendingPremadeGoal: (title: String, category: GoalCategory)? = nil
+    @State private var wizardRequest: GoalWizardRequest?
 
     private var displayName: String {
         storedName.trimmingCharacters(in: .whitespaces).isEmpty ? "You" : storedName
@@ -34,7 +34,7 @@ struct HomeView: View {
         StreakEngine.currentStreak(from: completionEvents)
     }
 
-    // HOME-03: active community challenge
+    // HOME-03: active challenge
     private var primaryChallenge: UserChallenge? {
         userChallenges.first(where: { ($0.statusRaw ?? "") == "active" })
     }
@@ -61,10 +61,19 @@ struct HomeView: View {
             ScrollView {
                 VStack(spacing: 0) {
                     headerSection
-                    AIMotivationSection(aiViewModel: aiViewModel)
-                    // HOME-03: community goal card — hidden when no active challenge
+                    // Today's Dose: the daily ritual, its memory card and the Sunday recap.
+                    // Shows AIMotivationSection once today's dose has been taken.
+                    TodaysDoseSection(
+                        aiViewModel: aiViewModel,
+                        goals: goals,
+                        completionEvents: completionEvents
+                    )
+                    // HOME-03: challenge card — hidden when no active challenge. Opens the challenge.
                     if let challenge = primaryChallenge {
-                        communityGoalCard(challenge)
+                        NavigationLink(value: AppRoute.challengeDetail(challenge)) {
+                            challengeCard(challenge)
+                        }
+                        .buttonStyle(.plain)
                     }
                     // HOME-05: reshaped Stats nav row
                     quickStatsRow
@@ -77,26 +86,27 @@ struct HomeView: View {
             }
         }
         .navigationBarHidden(true)
-        .task {
+        .task(id: aiConsentRaw) {
             await aiViewModel.refreshMotivationIfNeeded(goals: goals, events: completionEvents)
         }
         .sheet(isPresented: $showingGoalEntryChoice) {
             GoalEntryChoiceView(
                 onSelectWizard: { step in
-                    wizardStartStep = step
                     showingGoalEntryChoice = false
-                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { showingWizard = true }
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) {
+                        wizardRequest = GoalWizardRequest(startStep: step)
+                    }
                 },
                 onSelectPremade: { title, category in
-                    pendingPremadeGoal = (title: title, category: category)
-                    wizardStartStep = 2
                     showingGoalEntryChoice = false
-                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { showingWizard = true }
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) {
+                        wizardRequest = GoalWizardRequest(startStep: 2, premadeGoal: (title, category))
+                    }
                 }
             )
         }
-        .sheet(isPresented: $showingWizard, onDismiss: { pendingPremadeGoal = nil }) {
-            GoalCreationWizardView(startAtStep: wizardStartStep, premadeGoal: pendingPremadeGoal)
+        .sheet(item: $wizardRequest) { request in
+            GoalCreationWizardView(startAtStep: request.startStep, premadeGoal: request.premadeGoal)
         }
     }
 
@@ -107,7 +117,7 @@ struct HomeView: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text("\(greeting) ☀️")
                     .font(.footnote)
-                    .foregroundStyle(VGTheme.textMuted)
+                    .foregroundStyle(VGTheme.onDarkMuted)
                     .kerning(0.5)
                     .accessibilityHidden(true)
                 Text(displayName)
@@ -167,45 +177,38 @@ struct HomeView: View {
         .accessibilityAddTraits(.isButton)
     }
 
-    // MARK: - Community Goal Card (HOME-03 / D-01)
+    // MARK: - Challenge Card (HOME-03 / D-01)
 
-    private func communityGoalCard(_ challenge: UserChallenge) -> some View {
-        let communityProgress: Double = min(
+    private func challengeCard(_ challenge: UserChallenge) -> some View {
+        let progress: Double = min(
             1.0,
             Double(challenge.totalCheckIns) / Double(max(1, challenge.template?.durationDays ?? 90))
         )
-        let percent = Int((communityProgress * 100).rounded())
-        let participantCount = challenge.template?.communitySize ?? 0
+        let percent = Int((progress * 100).rounded())
 
         return VStack(alignment: .leading, spacing: 12) {
-            Text("COMMUNITY GOAL")
+            Text("YOUR CHALLENGE")
                 .font(.caption.weight(.semibold))
                 .kerning(1.2)
                 .textCase(.uppercase)
-                .foregroundStyle(VGTheme.muted)
+                .foregroundStyle(VGTheme.onDarkMuted)
                 .accessibilityHidden(true)
 
-            Text(challenge.template?.title ?? "Community Challenge")
+            Text(challenge.template?.title ?? "Challenge")
                 .font(VGTheme.serif(20, weight: .semibold))
                 .foregroundStyle(VGTheme.sand)
                 .lineLimit(2)
                 .fixedSize(horizontal: false, vertical: true)
 
-            if participantCount > 0 {
-                Text("\(participantCount) people participating")
-                    .font(.callout)
-                    .foregroundStyle(VGTheme.textMuted)
-            }
-
             // Progress bar
             GeometryReader { geo in
                 ZStack(alignment: .leading) {
                     Capsule()
-                        .fill(VGTheme.surface2)
+                        .fill(Color.white.opacity(0.18))
                         .frame(height: 6)
                     Capsule()
-                        .fill(VGTheme.accentTerra)
-                        .frame(width: geo.size.width * communityProgress, height: 6)
+                        .fill(VGTheme.onDarkAccent)
+                        .frame(width: geo.size.width * progress, height: 6)
                 }
             }
             .frame(height: 6)
@@ -214,7 +217,7 @@ struct HomeView: View {
                 Spacer()
                 Text("\(percent)% complete")
                     .font(.callout.weight(.semibold))
-                    .foregroundStyle(VGTheme.accentTerra)
+                    .foregroundStyle(VGTheme.onDarkAccent)
             }
         }
         .padding(22)
@@ -227,7 +230,8 @@ struct HomeView: View {
         .padding(.horizontal, 24)
         .padding(.top, 20)
         .accessibilityElement(children: .combine)
-        .accessibilityLabel("\(challenge.template?.title ?? "Community Challenge") — \(percent)% complete")
+        .accessibilityLabel("\(challenge.template?.title ?? "Challenge") — \(percent)% complete")
+        .accessibilityHint("Opens your challenge")
     }
 
     // MARK: - Quick Stats Row (HOME-05 / D-02: single tappable nav card)
@@ -280,7 +284,7 @@ struct HomeView: View {
                     .accessibilityAddTraits(.isHeader)
                 Text("We're a small team and we'd love to hear from you.")
                     .font(.caption)
-                    .foregroundStyle(VGTheme.muted)
+                    .foregroundStyle(VGTheme.onDarkMuted)
             }
             .padding(.horizontal, 24)
 
@@ -298,7 +302,9 @@ struct HomeView: View {
 
                     // Contact Us card
                     Button {
-                        UIApplication.shared.open(URL(string: "mailto:hello@vitamingapp.com")!)
+                        if let url = URL(string: "mailto:\(AppLinks.supportEmail)") {
+                            UIApplication.shared.open(url)
+                        }
                     } label: {
                         stayCloseCard(
                             icon: "envelope.fill",
@@ -366,7 +372,7 @@ struct HomeView: View {
                 Text("MY GOALS")
                     .font(.caption2.weight(.bold))
                     .kerning(1.2)
-                    .foregroundStyle(VGTheme.muted)
+                    .foregroundStyle(VGTheme.onDarkMuted)
                     .accessibilityAddTraits(.isHeader)
                 Spacer()
                 Button {
@@ -374,7 +380,7 @@ struct HomeView: View {
                 } label: {
                     Text("+ Add")
                         .font(.callout.weight(.semibold))
-                        .foregroundStyle(VGTheme.accentTerra)
+                        .foregroundStyle(VGTheme.onDarkAccent)
                 }
                 .frame(minHeight: 44)
                 .accessibilityLabel("Add a new goal")
@@ -389,7 +395,7 @@ struct HomeView: View {
                         .foregroundStyle(VGTheme.sand)
                     Text("Tap + Add to set your first goal — small steps, taken daily.")
                         .font(.subheadline)
-                        .foregroundStyle(VGTheme.textMuted)
+                        .foregroundStyle(VGTheme.onDarkMuted)
                         .multilineTextAlignment(.center)
                     Button {
                         showingGoalEntryChoice = true
@@ -409,7 +415,8 @@ struct HomeView: View {
                 .padding(.horizontal, 24)
             } else {
                 ForEach(secondaryGoals) { goal in
-                    goalRow(goal)
+                    NavigationLink(value: AppRoute.goalDetail(goal)) { goalRow(goal) }
+                        .buttonStyle(.plain)
                         .padding(.horizontal, 24)
                 }
             }
@@ -476,7 +483,7 @@ struct HomeView: View {
     }
 
     private func goalProgress(_ goal: Goal) -> Double {
-        guard let events = goal.completionEvents, !events.isEmpty else { return 0.1 }
+        guard let events = goal.completionEvents, !events.isEmpty else { return 0 }
         return min(Double(events.count) / 30.0, 1.0)
     }
 }

@@ -51,60 +51,15 @@ struct ProfileEditSheet: View {
                 } header: {
                     Text("Display Name")
                 } footer: {
-                    Text("This name appears on your profile and is visible to anyone you share your profile with.")
+                    Text(FeatureFlags.socialEnabled
+                        ? "This name appears on your profile and is visible to anyone you share your profile with."
+                        : "This is how Vitamin G greets you. Only you can see it.")
                         .font(.caption).fontDesign(.rounded)
                 }
 
-                Section {
-                    VStack(alignment: .leading, spacing: 4) {
-                        TextField("username", text: $viewModel.draftUsername)
-                            .font(.body)
-                            .fontDesign(.rounded)
-                            .autocorrectionDisabled(true)
-                            .textInputAutocapitalization(.never)
-                            .onChange(of: viewModel.draftUsername) { _, newValue in
-                                if newValue.count > ProfileViewModel.maxUsernameLength {
-                                    viewModel.draftUsername = String(newValue.prefix(ProfileViewModel.maxUsernameLength))
-                                }
-                            }
-                        HStack {
-                            Spacer()
-                            Text("\(viewModel.draftUsername.count)/\(ProfileViewModel.maxUsernameLength)")
-                                .font(.caption)
-                                .fontDesign(.rounded)
-                                .foregroundStyle(.secondary)
-                        }
-                    }
-                } header: {
-                    Text("Username")
-                } footer: {
-                    Text("Lowercase letters, numbers, and underscores only. Leave blank to skip.")
-                        .font(.caption)
-                        .fontDesign(.rounded)
-                }
-
-                Section {
-                    VStack(alignment: .leading, spacing: 4) {
-                        TextField("Your motto", text: $viewModel.draftMotto, axis: .vertical)
-                            .font(.body).fontDesign(.rounded)
-                            .lineLimit(3...5)
-                            .onChange(of: viewModel.draftMotto) { _, newValue in
-                                if newValue.count > ProfileViewModel.maxMottoLength {
-                                    viewModel.draftMotto = String(newValue.prefix(ProfileViewModel.maxMottoLength))
-                                }
-                            }
-                        HStack {
-                            Spacer()
-                            Text("\(viewModel.draftMotto.count)/\(ProfileViewModel.maxMottoLength)")
-                                .font(.caption).fontDesign(.rounded)
-                                .foregroundStyle(.secondary)
-                        }
-                    }
-                } header: {
-                    Text("Motto")
-                } footer: {
-                    Text("A short bio shown on your public profile.")
-                        .font(.caption).fontDesign(.rounded)
+                if FeatureFlags.socialEnabled {
+                    usernameSection
+                    mottoSection
                 }
             }
             .navigationTitle("Edit Profile")
@@ -135,6 +90,64 @@ struct ProfileEditSheet: View {
             } message: {
                 Text(viewModel.validationErrorMessage)
             }
+        }
+    }
+
+    // MARK: - Public Profile Fields (shown only with social features)
+
+    private var usernameSection: some View {
+        Section {
+            VStack(alignment: .leading, spacing: 4) {
+                TextField("username", text: $viewModel.draftUsername)
+                    .font(.body)
+                    .fontDesign(.rounded)
+                    .autocorrectionDisabled(true)
+                    .textInputAutocapitalization(.never)
+                    .onChange(of: viewModel.draftUsername) { _, newValue in
+                        if newValue.count > ProfileViewModel.maxUsernameLength {
+                            viewModel.draftUsername = String(newValue.prefix(ProfileViewModel.maxUsernameLength))
+                        }
+                    }
+                HStack {
+                    Spacer()
+                    Text("\(viewModel.draftUsername.count)/\(ProfileViewModel.maxUsernameLength)")
+                        .font(.caption)
+                        .fontDesign(.rounded)
+                        .foregroundStyle(.secondary)
+                }
+            }
+        } header: {
+            Text("Username")
+        } footer: {
+            Text("Lowercase letters, numbers, and underscores only. Leave blank to skip.")
+                .font(.caption)
+                .fontDesign(.rounded)
+        }
+    }
+
+    private var mottoSection: some View {
+        Section {
+            VStack(alignment: .leading, spacing: 4) {
+                TextField("Your motto", text: $viewModel.draftMotto, axis: .vertical)
+                    .font(.body).fontDesign(.rounded)
+                    .lineLimit(3...5)
+                    .onChange(of: viewModel.draftMotto) { _, newValue in
+                        if newValue.count > ProfileViewModel.maxMottoLength {
+                            viewModel.draftMotto = String(newValue.prefix(ProfileViewModel.maxMottoLength))
+                        }
+                    }
+                HStack {
+                    Spacer()
+                    Text("\(viewModel.draftMotto.count)/\(ProfileViewModel.maxMottoLength)")
+                        .font(.caption).fontDesign(.rounded)
+                        .foregroundStyle(.secondary)
+                }
+            }
+        } header: {
+            Text("Motto")
+        } footer: {
+            Text("A short bio shown on your public profile.")
+                .font(.caption).fontDesign(.rounded)
         }
     }
 }

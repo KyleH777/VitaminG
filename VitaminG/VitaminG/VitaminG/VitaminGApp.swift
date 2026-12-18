@@ -145,6 +145,8 @@ struct VitaminGApp: App {
             let isGranted = await NotificationScheduler.shared.isAuthorized()
             if isGranted {
                 await NotificationScheduler.shared.rescheduleWinReminder()
+                // Sunday 6 PM recap reminder (Today's Dose).
+                await NotificationScheduler.shared.scheduleWeeklyRecap()
                 // Reschedule daily reminder so existing users receive updated notification
                 // copy from Plan 05 (D-16) without needing to open Settings (OQ-3).
                 // Passing [] is intentional — picks up new rotating message; top-goal title
@@ -154,6 +156,7 @@ struct VitaminGApp: App {
             }
 
             // Phase 22 (D-08, D-11, D-12): fire-and-forget refresh tasks at launch.
+            guard FeatureFlags.socialEnabled else { return }
             // All three Tasks are wrapped in Task { } so they do NOT block the outer
             // .task body (Pitfall 7 — never await Phase 22 launch hooks directly).
             // The container.mainContext is used to read local data; access is safe on
@@ -223,6 +226,7 @@ struct VitaminGApp: App {
         .onOpenURL { url in
             // D-08, D-09: Parse vitaming://profile/<recordID>
             if let recordID = DeepLinkParser.recordID(from: url) {
+                guard FeatureFlags.socialEnabled else { return }
                 router.pendingPublicProfileRecordID = recordID
             }
             // Phase 13 — D-06, D-07: Parse vitaming://challengeCheckIn/<userChallengeID>

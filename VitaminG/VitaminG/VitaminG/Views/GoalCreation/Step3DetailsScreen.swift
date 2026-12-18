@@ -40,7 +40,7 @@ struct Step3DetailsScreen: View {
                 tierSection
                 frequencySection
                 if wizardVM.selectedFrequency != .onetime { reminderSection }
-                privacySection
+                if FeatureFlags.socialEnabled { privacySection }
                 legacySection
                 encouragementCard
             }

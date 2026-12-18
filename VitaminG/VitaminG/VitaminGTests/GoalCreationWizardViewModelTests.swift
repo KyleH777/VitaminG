@@ -149,7 +149,7 @@ final class GoalCreationWizardViewModelTests: XCTestCase {
         sut.draftTier = .lifeGoal
         sut.selectedFrequency = .weekly
         sut.reminderEnabled = false
-        sut.isPrivate = true
+        sut.isPrivate = false
         sut.isLegacy = true
         sut.isEditMode = true
         sut.editingGoalID = UUID()
@@ -162,7 +162,7 @@ final class GoalCreationWizardViewModelTests: XCTestCase {
         XCTAssertEqual(sut.draftTier, .immediate)
         XCTAssertEqual(sut.selectedFrequency, .daily)
         XCTAssertTrue(sut.reminderEnabled)
-        XCTAssertFalse(sut.isPrivate)
+        XCTAssertTrue(sut.isPrivate)  // goals start private
         XCTAssertFalse(sut.isLegacy)
         XCTAssertFalse(sut.isEditMode)
         XCTAssertNil(sut.editingGoalID)

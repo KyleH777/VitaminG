@@ -175,7 +175,7 @@ struct RecoveryScreen: View {
 
     private func openSupport() {
         let email = Bundle.main.object(forInfoDictionaryKey: "VGSupportEmail") as? String
-                    ?? "support@vitamingapp.com"
+                    ?? AppLinks.supportEmail
         guard let url = URL(string: "mailto:\(email)") else { return }
         UIApplication.shared.open(url)
     }

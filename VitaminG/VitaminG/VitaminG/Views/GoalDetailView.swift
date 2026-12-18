@@ -36,7 +36,7 @@ struct GoalDetailView: View {
         ScrollView {
             VStack(spacing: 16) {
                 headerSection
-                publicToggleSection
+                if FeatureFlags.socialEnabled { publicToggleSection }
                 quoteCardSection
                 checkInSection
                 progressSection
@@ -76,7 +76,7 @@ struct GoalDetailView: View {
                     threshold: milestone.threshold,
                     goalTitle: goal.title ?? "",
                     streakCount: StreakEngine.currentStreak(from: goalEvents),
-                    onShareToCommunity: {
+                    onShareToCommunity: !FeatureFlags.socialEnabled ? nil : {
                         // MILE-05: Wire to GoalViewModel.shareGoalMilestone (Plan 04)
                         viewModel.shareGoalMilestone(
                             goalID: milestone.goalID,
