@@ -52,6 +52,10 @@ None.
 | 261111-hn4 | Remove fabricated community statistics | 2026-11-11 | 25503ce | [261111-hn4-remove-fabricated-community-stats](./quick/261111-hn4-remove-fabricated-community-stats/) |
 | 261111-u8l | Season-aware AI motivation and suggestions (Worker not deployed) | 2026-11-11 | beb1b2a | [261111-u8l-season-aware-ai-motivation](./quick/261111-u8l-season-aware-ai-motivation/) |
 | 261111-u90 | Check-in fetch performance + recoverable store load | 2026-11-11 | caa359d | [261111-u90-check-in-fetch-performance-and-recoverab](./quick/261111-u90-check-in-fetch-performance-and-recoverab/) |
+| 261115-ar1 | App Review privacy + moderation fixes: AI consent, legal links, report/block (NOT yet compiled or run) | 2026-11-15 | a100231 | [261115-ar1-app-review-privacy-and-moderation](./quick/261115-ar1-app-review-privacy-and-moderation/) |
+| 261115-td1 | Today's Dose ritual (bottle, On this day, Sunday recap) + remaining review cleanup (NOT yet compiled or run) | 2026-11-15 | a100231 | [261115-td1-todays-dose-and-review-cleanup](./quick/261115-td1-todays-dose-and-review-cleanup/) |
+| 261218-sol | Social features off behind FeatureFlags.socialEnabled; goals private; goal wizard and Home fixes | 2026-12-18 | a100231 | [261218-sol-social-off-for-now](./quick/261218-sol-social-off-for-now/) |
+| 261218-jct | Onboarding join button works; readable text on dark panels; challenge changes save immediately | 2026-12-18 | a100231 | [261218-jct-join-button-and-contrast](./quick/261218-jct-join-button-and-contrast/) |
 
 ### Pending Todos
 
