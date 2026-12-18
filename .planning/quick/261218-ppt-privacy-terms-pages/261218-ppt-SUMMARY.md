@@ -3,7 +3,7 @@ quick_id: 261218-ppt
 slug: privacy-terms-pages
 date: 2026-12-18
 status: complete
-commit: uncommitted
+commit: 9adcdef
 ---
 
 # Quick Task 261218-ppt: Privacy and terms pages — Summary

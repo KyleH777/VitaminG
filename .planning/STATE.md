@@ -56,7 +56,7 @@ None.
 | 261115-td1 | Today's Dose ritual (bottle, On this day, Sunday recap) + remaining review cleanup (NOT yet compiled or run) | 2026-11-15 | a100231 | [261115-td1-todays-dose-and-review-cleanup](./quick/261115-td1-todays-dose-and-review-cleanup/) |
 | 261218-sol | Social features off behind FeatureFlags.socialEnabled; goals private; goal wizard and Home fixes | 2026-12-18 | a100231 | [261218-sol-social-off-for-now](./quick/261218-sol-social-off-for-now/) |
 | 261218-jct | Onboarding join button works; readable text on dark panels; challenge changes save immediately | 2026-12-18 | a100231 | [261218-jct-join-button-and-contrast](./quick/261218-jct-join-button-and-contrast/) |
-| 261218-ppt | Privacy policy and terms updated for social off; support email replaces personal email on public pages | 2026-12-18 | uncommitted | [261218-ppt-privacy-terms-pages](./quick/261218-ppt-privacy-terms-pages/) |
+| 261218-ppt | Privacy policy and terms updated for social off; support email replaces personal email on public pages | 2026-12-18 | 9adcdef | [261218-ppt-privacy-terms-pages](./quick/261218-ppt-privacy-terms-pages/) |
 
 ### Pending Todos
 
